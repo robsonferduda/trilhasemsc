@@ -523,11 +523,62 @@ body.pa-admin {
     margin: 0 0 0.25rem;
 }
 
+.pa-pagehead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-bottom: 1.25rem;
+}
+
+.pa-pagehead h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.pa-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--pa-muted);
+}
+
+.pa-crumbs a {
+    color: var(--pa-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pa-crumbs a:hover {
+    text-decoration: underline;
+}
+
 .pa-main .breadcrumb {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
     background: transparent;
     padding: 0;
     margin: 0;
     font-size: 0.85rem;
+    list-style: none;
+}
+
+.pa-main .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+}
+
+.pa-main .breadcrumb-item + .breadcrumb-item::before {
+    float: none;
+    color: var(--pa-muted);
 }
 
 .pa-main .card {

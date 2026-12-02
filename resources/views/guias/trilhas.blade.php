@@ -2,16 +2,13 @@
 @section('pageTitle', 'Trilhas | Trilhas em SC')
 
 @section('content')
-    <div class="block-header">
-        <div class="row">
-            <div class="col-lg-8 col-md-8 col-sm-12">
-                <h2>Trilhas</h2>
-                <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url('guia-e-condutores/privado/painel') }}">Painel</a></li>
-                    <li class="breadcrumb-item active">Trilhas</li>
-                </ul>
-            </div>
-        </div>
+    <div class="pa-pagehead">
+        <h2>Trilhas</h2>
+        <nav class="pa-crumbs" aria-label="Você está em">
+            <a href="{{ url('guia-e-condutores/privado/painel') }}">Painel</a>
+            <span aria-hidden="true">/</span>
+            <span>Trilhas</span>
+        </nav>
     </div>
 
     <div class="card">
