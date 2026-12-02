@@ -54,11 +54,6 @@ if [[ -z "$git_senha" || -z "$ssh_cmd" || -z "$ssh_password" ]]; then
     exit 1
 fi
 
-if ! command -v sshpass >/dev/null 2>&1; then
-    echo "Instale o sshpass para o deploy usar a senha do SSH. Exemplo: sudo apt install sshpass"
-    exit 1
-fi
-
 if [[ "$ssh_cmd" != ssh\ * ]]; then
     echo "SSH no .env precisa ser o comando completo, no formato: ssh -p PORTA usuario@host"
     exit 1
@@ -84,11 +79,10 @@ if [[ -z "$git_login" || "$git_login" == *@* ]]; then
 fi
 
 askpass="$(mktemp)"
-senha_ssh="$(mktemp)"
-chmod 700 "$askpass"
-chmod 600 "$senha_ssh"
+ssh_askpass="$(mktemp)"
+chmod 700 "$askpass" "$ssh_askpass"
 cleanup() {
-    rm -f "$askpass" "$senha_ssh"
+    rm -f "$askpass" "$ssh_askpass"
 }
 trap cleanup EXIT
 
@@ -99,7 +93,10 @@ case "$1" in
     *) printf '%s\n' "$GIT_SENHA" ;;
 esac
 EOF
-printf '%s' "$ssh_password" > "$senha_ssh"
+cat > "$ssh_askpass" << 'EOF'
+#!/bin/sh
+printf '%s\n' "$SSH_PASSWORD"
+EOF
 
 echo "Enviando $branch para o GitHub."
 GIT_LOGIN="$git_login" GIT_SENHA="$git_senha" \
@@ -107,7 +104,8 @@ GIT_LOGIN="$git_login" GIT_SENHA="$git_senha" \
     git -c credential.helper= push origin "HEAD:${branch}"
 
 echo "Atualizando o servidor."
-sshpass -f "$senha_ssh" ${ssh_cmd#ssh } \
+SSH_PASSWORD="$ssh_password" SSH_ASKPASS="$ssh_askpass" SSH_ASKPASS_REQUIRE=force \
+    ${ssh_cmd} \
     -o StrictHostKeyChecking=accept-new \
     -o ConnectTimeout=20 \
     "DEPLOY_PATH=$(printf '%q' "$deploy_path") BRANCH=$(printf '%q' "$branch") MIGRAR=$(printf '%q' "$migrar") bash -s" << 'REMOTE'
