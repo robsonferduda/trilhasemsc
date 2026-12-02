@@ -108,7 +108,7 @@ SSH_PASSWORD="$ssh_password" SSH_ASKPASS="$ssh_askpass" SSH_ASKPASS_REQUIRE=forc
     ${ssh_cmd} \
     -o StrictHostKeyChecking=accept-new \
     -o ConnectTimeout=20 \
-    "DEPLOY_PATH=$(printf '%q' "$deploy_path") BRANCH=$(printf '%q' "$branch") MIGRAR=$(printf '%q' "$migrar") bash -s" << 'REMOTE'
+    "GIT_SENHA=$(printf '%q' "$git_senha") DEPLOY_PATH=$(printf '%q' "$deploy_path") BRANCH=$(printf '%q' "$branch") MIGRAR=$(printf '%q' "$migrar") bash -s" << 'REMOTE'
 set -euo pipefail
 
 if [[ -z "${DEPLOY_PATH}" ]]; then
@@ -137,7 +137,18 @@ fi
 
 cd "$DEPLOY_PATH"
 echo "Diretório: $DEPLOY_PATH"
-git pull --ff-only origin "$BRANCH"
+git_ask="$(mktemp)"
+cat > "$git_ask" << 'EOF'
+#!/bin/sh
+case "$1" in
+    *sername*) printf '%s\n' "x-access-token" ;;
+    *) printf '%s\n' "$GIT_SENHA" ;;
+esac
+EOF
+chmod 700 "$git_ask"
+GIT_ASKPASS="$git_ask" GIT_TERMINAL_PROMPT=0 \
+    git -c credential.helper= pull --ff-only "https://github.com/robsonferduda/trilhasemsc.git" "$BRANCH"
+rm -f "$git_ask"
 
 if command -v composer >/dev/null 2>&1; then
     composer install --no-dev --optimize-autoloader --no-interaction
