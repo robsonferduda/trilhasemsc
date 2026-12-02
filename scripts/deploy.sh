@@ -112,13 +112,17 @@ SSH_PASSWORD="$ssh_password" SSH_ASKPASS="$ssh_askpass" SSH_ASKPASS_REQUIRE=forc
 set -euo pipefail
 
 if [[ -z "${DEPLOY_PATH}" ]]; then
+    lista="$(mktemp)"
+    find "$HOME" -maxdepth 6 -name artisan -not -path '*/vendor/*' > "$lista" 2>/dev/null || true
     encontrados=()
     while IFS= read -r artisan; do
+        [[ -z "$artisan" ]] && continue
         dir="$(dirname "$artisan")"
         if [[ -d "$dir/.git" ]]; then
             encontrados+=("$dir")
         fi
-    done < <(find "$HOME" -maxdepth 6 -name artisan -not -path '*/vendor/*' 2>/dev/null)
+    done < "$lista"
+    rm -f "$lista"
     if [[ ${#encontrados[@]} -eq 1 ]]; then
         DEPLOY_PATH="${encontrados[0]}"
     elif [[ ${#encontrados[@]} -gt 1 ]]; then
