@@ -94,7 +94,7 @@
                                             <span class="badge badge-success">{{ $evento->vezes_oferecido ?? 1 }}x</span>
                                             &nbsp;|&nbsp;
                                             <strong>Visualizações</strong>: 
-                                            <span class="badge badge-warning badge-visualizacoes" style="cursor:pointer;" data-id="{{ $evento->id_evento_eve }}" data-nome="{{ $evento->nm_evento_eve }}">{{ $evento->visualizacoes_count ?? 0 }}</span>
+                                            <button type="button" class="badge badge-warning border-0 badge-visualizacoes" data-id="{{ $evento->id_evento_eve }}" data-nome="{{ $evento->nm_evento_eve }}" title="Ver aberturas por dia">{{ $evento->visualizacoes_count ?? 0 }}</button>
                                             &nbsp;|&nbsp;
                                             <strong>Resultado</strong>:
                                             <span class="badge {{ $evento->resumoFinanceiro()['sobra'] < 0 ? 'badge-danger' : 'badge-success' }}">{{ \App\EventoGasto::reais($evento->resumoFinanceiro()['sobra']) }}</span>
@@ -138,11 +138,11 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modalVisualizacoes" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
+    <div class="modal fade" id="modalVisualizacoes" tabindex="-1" role="dialog" aria-labelledby="modal-visualizacoes-titulo">
+        <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="fa fa-eye"></i> Visualizações por dia</h5>
+                    <h5 class="modal-title" id="modal-visualizacoes-titulo">Aberturas da página</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                 </div>
                 <div class="modal-body">
@@ -160,28 +160,52 @@
     <script>
         $(function() {
             $(document).on('click', '.badge-visualizacoes', function () {
-                var id   = $(this).data('id');
+                var id = $(this).data('id');
                 var nome = $(this).data('nome');
                 $('#modal-evento-nome').text(nome);
                 $('#modal-visualizacoes-body').html('<div class="text-center py-4"><i class="fa fa-spinner fa-spin fa-2x"></i></div>');
                 $('#modalVisualizacoes').modal('show');
 
-                $.getJSON('{{ url("admin/eventos") }}/' + id + '/visualizacoes', function (dados) {
-                    if (!dados.length) {
-                        $('#modal-visualizacoes-body').html('<p class="text-muted text-center">Nenhuma visualização registrada.</p>');
-                        return;
-                    }
-                    var html = '<table class="table table-sm table-hover mb-0">';
-                    html += '<thead><tr><th>Data</th><th class="text-right">Visualizações</th></tr></thead><tbody>';
-                    dados.forEach(function (row) {
-                        var partes = row.dia.split('-');
-                        var dataFmt = partes[2] + '/' + partes[1] + '/' + partes[0];
-                        html += '<tr><td>' + dataFmt + '</td><td class="text-right"><span class="badge badge-warning">' + row.total + '</span></td></tr>';
+                $.getJSON('{{ url("admin/eventos") }}/' + id + '/visualizacoes')
+                    .done(function (dados) {
+                        $('#modal-visualizacoes-body').html(montarAberturas(dados));
+                    })
+                    .fail(function () {
+                        $('#modal-visualizacoes-body').html('<p class="text-muted text-center mb-0">Não foi possível carregar as aberturas.</p>');
                     });
-                    html += '</tbody></table>';
-                    $('#modal-visualizacoes-body').html(html);
-                });
             });
+
+            function montarAberturas(dados) {
+                var dias = dados.dias || [];
+                var registros = dados.registros || [];
+                var maior = dados.maior || 0;
+                var html = '<div class="pa-cliques-numeros">';
+                html += '<article><span>Total</span><strong>' + (dados.total || 0) + '</strong><small>desde a publicação</small></article>';
+                html += '<article><span>30 dias</span><strong>' + (dados.ultimos || 0) + '</strong><small>aberturas recentes</small></article>';
+                html += '<article><span>Pico</span><strong>' + (maior || 0) + '</strong><small>' + (dados.pico ? dados.pico : 'nenhum dia') + '</small></article>';
+                html += '</div>';
+                html += '<h6>Últimos 30 dias</h6><div class="pa-cliques-dias">';
+                dias.forEach(function (dia) {
+                    var altura = maior > 0 ? Math.max(3, Math.round((dia.total / maior) * 100)) : 3;
+                    html += '<div class="pa-cliques-dia" title="' + dia.rotulo + ': ' + dia.total + '">';
+                    html += '<span class="pa-cliques-barra ' + (dia.total === 0 ? 'is-zero' : '') + '" style="height:' + altura + '%"></span>';
+                    html += '</div>';
+                });
+                html += '</div>';
+                if (dias.length) {
+                    html += '<div class="pa-cliques-eixo"><span>' + dias[0].rotulo + '</span><span>' + dias[dias.length - 1].rotulo + '</span></div>';
+                }
+                if (!registros.length) {
+                    html += '<p class="text-muted mb-0 mt-3">Nenhuma abertura registrada nesta página.</p>';
+                    return html;
+                }
+                html += '<h6 class="mt-3">Dias com abertura</h6><ul class="pa-cliques-lista">';
+                registros.forEach(function (linha) {
+                    html += '<li><span>' + linha.dia + '</span><strong>' + linha.total + '</strong></li>';
+                });
+                html += '</ul>';
+                return html;
+            }
         });
         
         // SweetAlert para clonar eventos

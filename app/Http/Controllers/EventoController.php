@@ -152,14 +152,57 @@ class EventoController extends Controller
 
     public function visualizacoesPorDia($id)
     {
-        $dados = Estatistica::where('cd_monitoramento_esa', $id)
+        $evento = $this->eventoGerenciavel($id);
+
+        $porDia = Estatistica::where('cd_monitoramento_esa', $evento->id_evento_eve)
             ->where('cd_tipo_monitoramento_tim', 2)
             ->selectRaw('DATE(created_at) as dia, count(*) as total')
             ->groupBy('dia')
             ->orderBy('dia', 'DESC')
             ->get();
 
-        return response()->json($dados);
+        $mapa = [];
+        $registros = [];
+        foreach ($porDia as $linha) {
+            $data = \Carbon\Carbon::parse($linha->dia);
+            $chave = $data->toDateString();
+            $total = (int) $linha->total;
+            $mapa[$chave] = $total;
+            $registros[] = [
+                'dia' => $data->format('d/m/Y'),
+                'total' => $total,
+            ];
+        }
+
+        $dias = [];
+        $inicio = \Carbon\Carbon::now()->startOfDay()->subDays(29);
+        for ($i = 0; $i < 30; $i++) {
+            $data = $inicio->copy()->addDays($i);
+            $dias[] = [
+                'rotulo' => $data->format('d/m'),
+                'total' => isset($mapa[$data->toDateString()]) ? $mapa[$data->toDateString()] : 0,
+            ];
+        }
+
+        $ultimos = 0;
+        $maior = 0;
+        $pico = null;
+        foreach ($dias as $dia) {
+            $ultimos += $dia['total'];
+            if ($dia['total'] > $maior) {
+                $maior = $dia['total'];
+                $pico = $dia['rotulo'];
+            }
+        }
+
+        return response()->json([
+            'total' => array_sum($mapa),
+            'ultimos' => $ultimos,
+            'maior' => $maior,
+            'pico' => $pico,
+            'dias' => $dias,
+            'registros' => $registros,
+        ]);
     }
 
     public function detalhes($slugOrId)
