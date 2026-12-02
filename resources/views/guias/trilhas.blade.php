@@ -21,8 +21,13 @@
         </div>
         <div class="body">
             @include('layouts.mensagens')
-            <div id="trilha-aviso" class="alert d-none" role="status"></div>
             @if($guia->fl_ativo_gui)
+                @php
+                    $totalCadastradas = 0;
+                    foreach ($cidades as $cidadeContagem) {
+                        $totalCadastradas += count($cidadeContagem->trilhas);
+                    }
+                @endphp
                 <div class="row g-2 mb-3">
                     <div class="col-md-4">
                         <label class="form-label" for="filtro-cidade">Cidade</label>
@@ -38,7 +43,7 @@
                         <input id="filtro-nome" type="search" class="form-control" placeholder="Digite o nome da trilha" autocomplete="off">
                     </div>
                 </div>
-                <p class="text-muted"><span id="trilhas-vinculadas">{{ count($trilhasGuia) }}</span> no seu perfil. <span id="trilhas-visiveis"></span></p>
+                <p class="text-muted"><span id="trilhas-vinculadas">{{ count($trilhasGuia) }}</span> no seu perfil. {{ $totalCadastradas }} {{ $totalCadastradas === 1 ? 'cadastrada' : 'cadastradas' }}.</p>
 
                 @foreach($cidades as $cidade)
                     <section class="trilha-cidade mb-3">
@@ -80,9 +85,13 @@
     }
 
     function mostrarAviso(texto, ok) {
-        var aviso = document.getElementById('trilha-aviso');
-        aviso.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
-        aviso.textContent = texto;
+        Swal.fire({
+            icon: ok ? 'success' : 'error',
+            title: texto,
+            timer: ok ? 1800 : undefined,
+            timerProgressBar: !!ok,
+            showConfirmButton: !ok
+        });
     }
 
     function filtrarTrilhas() {
@@ -105,7 +114,6 @@
             grupo.classList.toggle('d-none', noGrupo === 0);
         });
 
-        document.getElementById('trilhas-visiveis').textContent = visiveis === 1 ? '1 em tela.' : visiveis + ' em tela.';
         document.getElementById('trilha-vazia').classList.toggle('d-none', visiveis !== 0);
     }
 
