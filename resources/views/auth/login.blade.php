@@ -17,8 +17,13 @@
                     <div class="mb-3">                    
                         <input name="email" id="email" type="email" class="form-control @error('name') is-invalid @enderror" value="{{ old('email') }}" placeholder="Email" required autocomplete="email" autofocus>
                     </div>
-                    <div class="mb-3">    
-                        <input name="password" id="password" type="password" class="form-control required @error('password') is-invalid @enderror" placeholder="Senha" required autocomplete="current-password">                
+                    <div class="mb-3">
+                        <div class="senha-campo">
+                            <input name="password" id="password" type="password" class="form-control required @error('password') is-invalid @enderror" placeholder="Senha" required autocomplete="current-password">
+                            <button type="button" class="senha-olho" id="mostrar-senha" aria-label="Mostrar senha" aria-pressed="false" aria-controls="password">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="text-center">
                         <button type="submit" class="btn bg-gradient-dark w-40 my-4 mb-2">Login</button>
@@ -64,4 +69,32 @@
         </div>
      </div>
 </div>
+@endsection
+
+@section('script')
+<style>
+    .senha-campo { position: relative; }
+    .senha-campo .form-control { padding-right: 2.75rem; }
+    .senha-olho {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 2.75rem;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        color: #67748e;
+        cursor: pointer;
+    }
+</style>
+<script>
+    document.getElementById('mostrar-senha').addEventListener('click', function () {
+        var campo = document.getElementById('password');
+        var visivel = campo.type === 'text';
+        campo.type = visivel ? 'password' : 'text';
+        this.setAttribute('aria-pressed', visivel ? 'false' : 'true');
+        this.setAttribute('aria-label', visivel ? 'Mostrar senha' : 'Esconder senha');
+        this.querySelector('i').className = visivel ? 'fa fa-eye' : 'fa fa-eye-slash';
+    });
+</script>
 @endsection
