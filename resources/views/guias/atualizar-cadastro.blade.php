@@ -1,39 +1,27 @@
-@extends('layouts.template')
+@extends('layouts.admin')
+@section('pageTitle', 'Meus dados | Trilhas em SC')
 
 @section('content')
-    <div class="block-header">
-        <div class="row">
-            <div class="col-lg-5 col-md-8 col-sm-12">
-                <h2>Guias e Condutores</h2>
-                <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><i class="fa fa-id-card"></i> Guias e Condutores</li>
-                    <li class="breadcrumb-item">Atualizar Cadastro</li>
-                </ul>
-            </div>
-        </div>
+    <div class="pa-pagehead">
+        <h2>Meus dados</h2>
+        <nav class="pa-crumbs" aria-label="Você está em">
+            <a href="{{ url('guia-e-condutores/privado/painel') }}">Painel</a>
+            <span aria-hidden="true">/</span>
+            <span>Meus dados</span>
+        </nav>
     </div>
-    <div class="row clearfix">
-        <div class="col-lg-12 col-md-12">
-            <div class="card planned_task">
-                <div class="header no-padding-bottom">
-                    <div class="row">
-                        <div class="col-lg-6 col-md-6 col-sm-12">
-                            <h2>Dados do Condutor</h2>
-                        </div>
-                    </div>
-                </div>
-                <div class="row ml-2 mr-2">
-                    <div class="col-lg-12 col-md-12 col-sm-12">
-                        @if($guia->fl_perfil_completo_gui == true and $guia->fl_ativo_gui == false)
-                            <h6 class="text-danger"> Seu perfil está desativado, para ativar selecione o campo "Ativo".</h6>
-                        @endif
-                        @if($guia->fl_perfil_completo_gui == true and $guia->fl_perfil_moderado_gui == false and $guia->fl_ativo_gui == true)
-                            <h6 class="text-danger"> Seu perfil está pendente de aceite. Assim que o aceite for dado você receberá um email. Perfis sem Cadastur não serão aprovados.</h6>
-                        @endif
-                    </div>
-                </div>
-                <div class="body">
-                    @include('layouts.mensagens')
+    <div class="card">
+        <div class="header">
+            <h2>Dados do condutor</h2>
+        </div>
+        <div class="body">
+            @if($guia->fl_perfil_completo_gui == true and $guia->fl_ativo_gui == false)
+                <div class="alert alert-warning">Seu perfil está desativado. Marque o campo Ativo para voltar a aparecer no site.</div>
+            @endif
+            @if($guia->fl_perfil_completo_gui == true and $guia->fl_perfil_moderado_gui == false and $guia->fl_ativo_gui == true)
+                <div class="alert alert-warning">Seu perfil está pendente de aceite. Assim que o aceite for dado você receberá um email. Perfis sem Cadastur não serão aprovados.</div>
+            @endif
+            @include('layouts.mensagens')
                     <form action="{{ url('guia-e-condutores/privado/atualizar-cadastro') }}" enctype="multipart/form-data" method="post" id="form-guia">
                         @csrf
                         <div class="row clearfix">
@@ -124,10 +112,11 @@
                         </div>
                         <div class="row clearfix">
                             <div class="col-lg-12 col-md-12 col-sm-12">
-                                <label class="fancy-checkbox">
-                                    <input type="checkbox" {!! $guia->fl_ativo_gui ? 'checked' : '' !!} name="ativo">
-                                        <span>Ativo</span><span class="text-info"> Utilize essa opção para alterar sua visualização no site. Guias inativos não são mostrados.</span>
-                                </label>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="ativo" name="ativo" {!! $guia->fl_ativo_gui ? 'checked' : '' !!}>
+                                    <label class="form-check-label" for="ativo">Ativo</label>
+                                    <span class="d-block small text-muted">Use essa opção para aparecer ou sair da busca de guias. Guias inativos não são mostrados.</span>
+                                </div>
                             </div>
                         </div>
                         <div class="row clearfix">
@@ -152,8 +141,6 @@
                             <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Salvar</button>
                         </div>
                     </form>
-                </div>
-            </div>
         </div>
     </div>
 @endsection
