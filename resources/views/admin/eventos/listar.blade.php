@@ -32,12 +32,12 @@
                     @include('layouts.mensagens')
 
                     @isset($filtros)
-                        <form method="get" action="{{ url('guia-e-condutores/privado/eventos') }}" class="row align-items-end mb-3">
-                            <div class="col-lg-4 col-md-6 col-sm-12 mb-2">
+                        <form method="get" action="{{ url('guia-e-condutores/privado/eventos') }}" class="row align-items-end mb-3 pa-filtro-eventos">
+                            <div class="col-12 col-md-3 mb-2">
                                 <label for="q" class="mb-1">Nome</label>
                                 <input type="text" name="q" id="q" value="{{ $filtros['q'] }}" class="form-control" placeholder="Nome do evento">
                             </div>
-                            <div class="col-lg-3 col-md-6 col-sm-12 mb-2">
+                            <div class="col-12 col-md-3 mb-2">
                                 <label for="quando" class="mb-1">Data</label>
                                 <select name="quando" id="quando" class="form-control">
                                     <option value="todos" {{ $filtros['quando'] === 'todos' ? 'selected' : '' }}>Qualquer data</option>
@@ -45,7 +45,7 @@
                                     <option value="realizados" {{ $filtros['quando'] === 'realizados' ? 'selected' : '' }}>Já realizados</option>
                                 </select>
                             </div>
-                            <div class="col-lg-3 col-md-6 col-sm-12 mb-2">
+                            <div class="col-12 col-md-3 mb-2">
                                 <label for="situacao" class="mb-1">Situação</label>
                                 <select name="situacao" id="situacao" class="form-control">
                                     <option value="ativos" {{ $filtros['situacao'] === 'ativos' ? 'selected' : '' }}>Não cancelados</option>
@@ -53,11 +53,13 @@
                                     <option value="todos" {{ $filtros['situacao'] === 'todos' ? 'selected' : '' }}>Todos</option>
                                 </select>
                             </div>
-                            <div class="col-lg-2 col-md-6 col-sm-12 mb-2">
-                                <button type="submit" class="btn btn-primary"><i class="fa fa-filter"></i> Filtrar</button>
-                                @if($filtros['q'] !== '' || $filtros['quando'] !== 'todos' || $filtros['situacao'] !== 'ativos')
-                                    <a href="{{ url('guia-e-condutores/privado/eventos') }}" class="btn btn-outline-secondary">Limpar</a>
-                                @endif
+                            <div class="col-12 col-md-3 mb-2">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="submit" class="btn btn-primary"><i class="fa fa-filter"></i> Filtrar</button>
+                                    @if($filtros['q'] !== '' || $filtros['quando'] !== 'todos' || $filtros['situacao'] !== 'ativos')
+                                        <a href="{{ url('guia-e-condutores/privado/eventos') }}" class="btn btn-outline-secondary">Limpar</a>
+                                    @endif
+                                </div>
                             </div>
                         </form>
                         <p class="text-muted mb-3">{{ $eventos->count() }} {{ $eventos->count() === 1 ? 'evento' : 'eventos' }}</p>

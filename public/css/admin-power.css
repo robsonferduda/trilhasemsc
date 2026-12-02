@@ -445,6 +445,16 @@ body.pa-admin {
     }
 }
 
+@media (min-width: 768px) {
+    .pa-main .pa-filtro-eventos > [class*="col-md-"] {
+        flex: 0 0 25%;
+        width: 25%;
+        max-width: 25%;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
+
 @media (min-width: 992px) {
     .trilha-admin-novo {
         text-align: right;
