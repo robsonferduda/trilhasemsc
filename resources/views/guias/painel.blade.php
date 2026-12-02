@@ -149,6 +149,8 @@
     <a href="{{ url('guia-e-condutores/privado/evento/novo') }}" class="btn btn-primary">Novo evento</a>
 </div>
 
+@include('layouts.mensagens')
+
 @if(!$guia->fl_perfil_completo_gui)
     <div class="alert alert-warning">
         Seu perfil público ainda não está no ar.
@@ -231,14 +233,28 @@
 
 <div class="gd-card">
     <h3>Próximos eventos</h3>
+    @php
+        $aguardandoPublicacao = $proximos->filter(function ($evento) {
+            return !$evento->fl_ativo_eve && !$evento->fl_cancelado_eve;
+        })->count();
+    @endphp
+    @if($aguardandoPublicacao)
+        <p class="text-muted">{{ $aguardandoPublicacao }} {{ $aguardandoPublicacao === 1 ? 'passeio ainda não está no ar' : 'passeios ainda não estão no ar' }}. Publicar coloca o evento na lista e, se houver trilha vinculada, na página dela.</p>
+    @endif
     @forelse($proximosVisiveis as $evento)
         @php $resumo = $evento->resumoFinanceiro(); @endphp
         <div class="gd-evento">
             <div>
                 <h4>
                     {{ $evento->nm_evento_eve }}
-                    @if(!$evento->fl_ativo_eve)
+                    @if($evento->fl_cancelado_eve)
+                        <span class="badge bg-danger">Cancelado</span>
+                    @elseif(!$evento->fl_ativo_eve)
                         <span class="badge bg-secondary">Não publicado</span>
+                    @elseif($evento->fl_privado_eve)
+                        <span class="badge bg-secondary">Privado</span>
+                    @else
+                        <span class="badge bg-success">No ar</span>
                     @endif
                 </h4>
                 <span>
@@ -254,6 +270,7 @@
                 </span>
             </div>
             <div class="gd-links">
+                @include('eventos.partes.publicar', ['evento' => $evento])
                 <a class="btn btn-outline-danger btn-sm" href="{{ url('guia-e-condutores/privado/eventos/participantes', $evento->id_evento_eve) }}">Participantes</a>
                 <a class="btn btn-outline-success btn-sm" href="{{ url('guia-e-condutores/privado/eventos/gastos', $evento->id_evento_eve) }}">Gastos</a>
             </div>

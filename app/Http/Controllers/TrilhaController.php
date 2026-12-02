@@ -908,6 +908,10 @@ class TrilhaController extends Controller
             ->where('dt_realizacao_eve', '>=', date('Y-m-d'))
             ->where('fl_ativo_eve', true)
             ->where('fl_cancelado_eve', false)
+            ->where(function ($query) {
+                $query->where('fl_privado_eve', false)
+                    ->orWhereNull('fl_privado_eve');
+            })
             ->orderBy('dt_realizacao_eve', 'ASC')
             ->get();
 

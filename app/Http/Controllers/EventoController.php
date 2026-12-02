@@ -701,6 +701,41 @@ class EventoController extends Controller
         return redirect()->back();
     }
 
+    public function publicar($id)
+    {
+        $evento = $this->eventoGerenciavel($id);
+
+        if ($evento->fl_cancelado_eve) {
+            Flash::error('Evento cancelado não entra no ar. Desmarque o cancelamento antes de publicar.');
+            return redirect()->back();
+        }
+
+        $evento->fl_ativo_eve = true;
+        $evento->save();
+        AvisoFavoritosGuia::aoLancar($evento->load('local'));
+
+        if ($evento->fl_privado_eve) {
+            Flash::success('Passeio marcado, mas está privado. Ele não aparece na lista nem na trilha até você desmarcar evento privado.');
+            return redirect()->back();
+        }
+
+        $mensagem = 'Passeio no ar. Ele aparece na lista de eventos';
+        $mensagem .= $evento->id_trilha_tri ? ' e na página da trilha.' : '.';
+        Flash::success($mensagem);
+
+        return redirect()->back();
+    }
+
+    public function despublicar($id)
+    {
+        $evento = $this->eventoGerenciavel($id);
+        $evento->fl_ativo_eve = false;
+        $evento->save();
+        Flash::success('Passeio tirado do ar. Ele deixa de aparecer na lista e na trilha.');
+
+        return redirect()->back();
+    }
+
     private function eventoGerenciavel($id_evento)
     {
         $evento = Evento::where('id_evento_eve', $id_evento)->first();
@@ -818,8 +853,8 @@ class EventoController extends Controller
                         'dt_termino_eve' => $request->dt_termino_eve,
                         'valor_eve' =>  $request->valor_eve,
                         'total_participantes_eve' => $request->total_participantes_eve,
-                        'descricao' => $this->descricaoSegura($request->descricao),                           
-                        'fl_ativo_eve' => null,
+                        'descricao' => $this->descricaoSegura($request->descricao),
+                        'fl_ativo_eve' => false,
                         'fl_privado_eve' => $request->has('fl_privado_eve') ? true : false,
                         'fl_cancelado_eve' => false,
                         'hora_inicio_eve' => $request->hora_inicio_eve,
@@ -850,8 +885,7 @@ class EventoController extends Controller
         $evento = Evento::create($dados);
 
         if($evento){
-            AvisoFavoritosGuia::aoLancar($evento->load('local'));
-            Flash::success('<i class="fa fa-check"></i> Evento cadastrado com sucesso');
+            Flash::success('Evento cadastrado. Ele ainda não está no ar. Publique para aparecer na lista de eventos e na trilha.');
             return redirect('guia-e-condutores/privado/eventos');
         }else{
             Flash::error("Ocorreu um erro ao cadastrar o evento. Revise os dados e tente novamente");
@@ -877,8 +911,7 @@ class EventoController extends Controller
         $evento->dt_termino_eve = $request->dt_termino_eve;
         $evento->valor_eve =  $request->valor_eve;
         $evento->total_participantes_eve = $request->total_participantes_eve;
-        $evento->descricao = $this->descricaoSegura($request->descricao);                           
-        $evento->fl_ativo_eve = null;
+        $evento->descricao = $this->descricaoSegura($request->descricao);
         $evento->fl_privado_eve = $request->has('fl_privado_eve') ? true : false;
         $evento->fl_cancelado_eve = $request->has('fl_cancelado_eve') ? true : false;
         $evento->hora_inicio_eve = $request->hora_inicio_eve;

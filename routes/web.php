@@ -200,6 +200,8 @@ Route::group(['middleware' => ['web']], function () {
         Route::get('acessos', 'GuiaController@acessos')->name('guia.acessos');
         Route::get('perfil', 'GuiaController@previaPerfil');
         Route::get('eventos', 'EventoController@eventos');
+        Route::post('eventos/{id}/publicar', 'EventoController@publicar')->name('evento.publicar');
+        Route::post('eventos/{id}/despublicar', 'EventoController@despublicar')->name('evento.despublicar');
         Route::get('eventos/participantes/{id}', 'EventoController@participantes');
         Route::post('eventos/participantes/{id}/aceitar/{inscricao}', 'EventoController@aceitarInscricao')->name('evento.inscricao.aceitar');
         Route::post('eventos/participantes/{id}/recusar/{inscricao}', 'EventoController@recusarInscricao')->name('evento.inscricao.recusar');

@@ -1,0 +1,16 @@
+---
+description: Deploy do trilhasemsc. Usar sempre que pedirem deploy, publicar ou subir o site.
+alwaysApply: false
+---
+
+# Deploy
+
+Quando o pedido for deploy, publicar ou subir o trilhasemsc, rode só este comando, na raiz do projeto:
+
+```bash
+scripts/deploy.sh
+```
+
+Passe `--migrate` somente se o usuário pedir para rodar as migrations.
+
+O script lê `GIT_USER`, `GIT_SENHA`, `SSH` e `SSH_PASSWORD` do `.env`. Não copie esses valores para outro arquivo, não os mostre na resposta e não altere o git config. Se a árvore tiver alteração sem commit, pare e avise: o deploy envia apenas o que já está no Git. `DEPLOY_PATH` no `.env` é opcional e só entra quando o servidor tem mais de um projeto.

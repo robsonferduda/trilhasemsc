@@ -54,7 +54,7 @@ class AvisoFavoritosGuia
         if ($evento->dt_aviso_favoritos_eve) {
             return false;
         }
-        if ($evento->fl_cancelado_eve || $evento->fl_privado_eve) {
+        if (!$evento->fl_ativo_eve || $evento->fl_cancelado_eve || $evento->fl_privado_eve) {
             return false;
         }
         if (!$evento->dt_realizacao_eve) {

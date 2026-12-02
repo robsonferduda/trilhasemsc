@@ -68,7 +68,7 @@
                             <div class="body">
                                 <div class="row">
                                     <div class="col-12">
-                                        <h6 class="title">@if($evento->urlTrilhaVinculada())<a href="{{ $evento->urlTrilhaVinculada() }}" target="_blank" rel="noopener">{{ $evento->nm_evento_eve }}</a>@else{{ $evento->nm_evento_eve }}@endif @if($evento->fl_cancelado_eve)<span class="badge badge-danger">Cancelado</span>@endif <small class="float-right text-muted">{{ \Carbon\Carbon::parse($evento->hora_inicio_eve)->format('H:i') }} - {{ \Carbon\Carbon::parse($evento->hora_fim_eve )->format('H:i') }} </small></h6>
+                                        <h6 class="title">@if($evento->urlTrilhaVinculada())<a href="{{ $evento->urlTrilhaVinculada() }}" target="_blank" rel="noopener">{{ $evento->nm_evento_eve }}</a>@else{{ $evento->nm_evento_eve }}@endif @if($evento->fl_cancelado_eve)<span class="badge badge-danger">Cancelado</span>@elseif($evento->fl_ativo_eve && $evento->fl_privado_eve)<span class="badge badge-secondary">Privado</span>@elseif($evento->fl_ativo_eve)<span class="badge badge-success">No ar</span>@else<span class="badge badge-secondary">Não publicado</span>@endif <small class="float-right text-muted">{{ \Carbon\Carbon::parse($evento->hora_inicio_eve)->format('H:i') }} - {{ \Carbon\Carbon::parse($evento->hora_fim_eve )->format('H:i') }} </small></h6>
                                     </div>
                                     <div class="col-12">
                                         @if(trim(Auth::user()->id_role) == 'ADMIN')
@@ -98,6 +98,7 @@
                                             <span class="badge {{ $evento->resumoFinanceiro()['sobra'] < 0 ? 'badge-danger' : 'badge-success' }}">{{ \App\EventoGasto::reais($evento->resumoFinanceiro()['sobra']) }}</span>
                                         </p>
                                         <div class="d-flex flex-wrap gap-2 mt-3">
+                                            @include('eventos.partes.publicar', ['evento' => $evento])
                                             <a href="{{ url('guia-e-condutores/privado/eventos/participantes', $evento->id_evento_eve) }}" class="btn btn-outline-danger btn-sm"><i class="fa fa-users"></i> Participantes</a>
                                             <a href="{{ url('guia-e-condutores/privado/eventos/gastos', $evento->id_evento_eve) }}" class="btn btn-outline-success btn-sm"><i class="fa fa-money"></i> Gastos</a>
                                             <a href="{{ url('eventos/' . ($evento->slug_eve ?: $evento->id_evento_eve)) }}" class="btn btn-outline-info btn-sm"><i class="fa fa-eye"></i> Ver</a>

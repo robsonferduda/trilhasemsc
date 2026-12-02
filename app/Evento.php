@@ -297,7 +297,7 @@ class Evento extends Model
         
         // Reseta campos que não devem ser copiados
         $novoEvento->slug_eve = null; // Será gerado automaticamente
-        $novoEvento->fl_ativo_eve = null; // Novo evento inicia como inativo (aguardando aprovação)
+        $novoEvento->fl_ativo_eve = false;
         $novoEvento->fl_cancelado_eve = false;
         
         // Define o id_unico_eve: 

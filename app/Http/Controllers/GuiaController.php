@@ -969,6 +969,10 @@ class GuiaController extends Controller
             ->with('trilha')
             ->where('fl_ativo_eve', true)
             ->where('fl_cancelado_eve', false)
+            ->where(function ($query) {
+                $query->where('fl_privado_eve', false)
+                    ->orWhereNull('fl_privado_eve');
+            })
             ->where('dt_realizacao_eve', '>=', now()->toDateString())
             ->orderBy('dt_realizacao_eve')
             ->get();

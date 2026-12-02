@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# Sobe o trilhasemsc: push para o GitHub e pull no servidor.
+# Credenciais vêm do .env (GIT_USER, GIT_SENHA, SSH, SSH_PASSWORD).
+# DEPLOY_PATH no .env é opcional; sem ele, o script procura o artisan no servidor.
+# Uso: scripts/deploy.sh [--migrate]
+
+set -euo pipefail
+
+raiz="$(cd "$(dirname "$0")/.." && pwd)"
+env_file="$raiz/.env"
+migrar=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --migrate) migrar=1 ;;
+        -h|--help)
+            echo "Uso: scripts/deploy.sh [--migrate]"
+            echo "Envia o branch atual para o GitHub e atualiza o servidor via SSH."
+            exit 0
+            ;;
+        *)
+            echo "Opção desconhecida: $arg"
+            exit 1
+            ;;
+    esac
+done
+
+if [[ ! -f "$env_file" ]]; then
+    echo "Arquivo .env não encontrado em $raiz"
+    exit 1
+fi
+
+ler_env() {
+    local chave="$1"
+    local linha valor
+    linha="$(grep -E "^${chave}=" "$env_file" | tail -n 1 || true)"
+    valor="${linha#*=}"
+    if [[ "$valor" == \'*\' ]]; then
+        valor="${valor:1:${#valor}-2}"
+    elif [[ "$valor" == \"*\" ]]; then
+        valor="${valor:1:${#valor}-2}"
+    fi
+    printf '%s' "$valor"
+}
+
+git_user="$(ler_env GIT_USER)"
+git_senha="$(ler_env GIT_SENHA)"
+ssh_cmd="$(ler_env SSH)"
+ssh_password="$(ler_env SSH_PASSWORD)"
+deploy_path="$(ler_env DEPLOY_PATH)"
+
+if [[ -z "$git_senha" || -z "$ssh_cmd" || -z "$ssh_password" ]]; then
+    echo "O .env precisa de GIT_SENHA, SSH e SSH_PASSWORD."
+    exit 1
+fi
+
+if ! command -v sshpass >/dev/null 2>&1; then
+    echo "Instale o sshpass para o deploy usar a senha do SSH. Exemplo: sudo apt install sshpass"
+    exit 1
+fi
+
+if [[ "$ssh_cmd" != ssh\ * ]]; then
+    echo "SSH no .env precisa ser o comando completo, no formato: ssh -p PORTA usuario@host"
+    exit 1
+fi
+
+cd "$raiz"
+
+branch="$(git rev-parse --abbrev-ref HEAD)"
+if [[ "$branch" == "HEAD" ]]; then
+    echo "Repositório sem branch. Saia do estado detached antes do deploy."
+    exit 1
+fi
+
+if [[ -n "$(git status --porcelain)" ]]; then
+    echo "Há alterações sem commit. O deploy envia só o que já está no Git."
+    git status --short
+    exit 1
+fi
+
+git_login="$git_user"
+if [[ -z "$git_login" || "$git_login" == *@* ]]; then
+    git_login="x-access-token"
+fi
+
+askpass="$(mktemp)"
+senha_ssh="$(mktemp)"
+chmod 700 "$askpass"
+chmod 600 "$senha_ssh"
+cleanup() {
+    rm -f "$askpass" "$senha_ssh"
+}
+trap cleanup EXIT
+
+cat > "$askpass" << 'EOF'
+#!/bin/sh
+case "$1" in
+    *sername*) printf '%s\n' "$GIT_LOGIN" ;;
+    *) printf '%s\n' "$GIT_SENHA" ;;
+esac
+EOF
+printf '%s' "$ssh_password" > "$senha_ssh"
+
+echo "Enviando $branch para o GitHub."
+GIT_LOGIN="$git_login" GIT_SENHA="$git_senha" \
+    GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 \
+    git -c credential.helper= push origin "HEAD:${branch}"
+
+echo "Atualizando o servidor."
+sshpass -f "$senha_ssh" ${ssh_cmd#ssh } \
+    -o StrictHostKeyChecking=accept-new \
+    -o ConnectTimeout=20 \
+    "DEPLOY_PATH=$(printf '%q' "$deploy_path") BRANCH=$(printf '%q' "$branch") MIGRAR=$(printf '%q' "$migrar") bash -s" << 'REMOTE'
+set -euo pipefail
+
+if [[ -z "${DEPLOY_PATH}" ]]; then
+    encontrados=()
+    while IFS= read -r artisan; do
+        dir="$(dirname "$artisan")"
+        if [[ -d "$dir/.git" ]]; then
+            encontrados+=("$dir")
+        fi
+    done < <(find "$HOME" -maxdepth 6 -name artisan -not -path '*/vendor/*' 2>/dev/null)
+    if [[ ${#encontrados[@]} -eq 1 ]]; then
+        DEPLOY_PATH="${encontrados[0]}"
+    elif [[ ${#encontrados[@]} -gt 1 ]]; then
+        echo "Há mais de um projeto no servidor. Defina DEPLOY_PATH no .env:"
+        printf ' - %s\n' "${encontrados[@]}"
+        exit 1
+    else
+        echo "Não encontrei o projeto no servidor. Defina DEPLOY_PATH no .env."
+        exit 1
+    fi
+fi
+
+cd "$DEPLOY_PATH"
+echo "Diretório: $DEPLOY_PATH"
+git pull --ff-only origin "$BRANCH"
+
+if command -v composer >/dev/null 2>&1; then
+    composer install --no-dev --optimize-autoloader --no-interaction
+elif [[ -f composer.phar ]]; then
+    php composer.phar install --no-dev --optimize-autoloader --no-interaction
+fi
+
+php artisan view:clear
+php artisan cache:clear
+php artisan config:clear
+
+if [[ "$MIGRAR" == "1" ]]; then
+    php artisan migrate --force
+fi
+
+echo "Deploy concluído."
+REMOTE
