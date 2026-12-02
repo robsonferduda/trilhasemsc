@@ -1063,3 +1063,191 @@ body.pa-admin {
         flex: 1 1 100%;
     }
 }
+
+.pa-link-quebra,
+.pa-link-quebra a {
+    overflow-wrap: anywhere;
+}
+
+.pa-ano {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pa-ano-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pa-ano-nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--pa-border);
+    background: #fff;
+    color: var(--pa-text);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.pa-ano-nav a.is-active {
+    background: var(--pa-accent);
+    border-color: var(--pa-accent);
+    color: #fff;
+}
+
+.pa-ano-capa {
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: #1a202c;
+    color: #fff;
+}
+
+.pa-ano-capa p {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pa-accent);
+}
+
+.pa-main .pa-ano-capa h2 {
+    margin: 4px 0 0;
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #fff;
+}
+
+.pa-ano-capa span {
+    display: block;
+    margin-top: 6px;
+    color: #cbd5e0;
+}
+
+.pa-ano-numeros {
+    display: grid;
+    gap: 12px;
+}
+
+.pa-ano-numeros.is-dois {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pa-ano-numeros article {
+    padding: 16px 18px;
+    border: 1px solid var(--pa-border);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.pa-numero strong {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--pa-heading);
+}
+
+.pa-numero span {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #718096;
+}
+
+.pa-ano-card {
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid var(--pa-border);
+    border-radius: 16px;
+}
+
+.pa-ano-card > p {
+    margin: 0 0 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #718096;
+}
+
+.pa-ano-card h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.pa-ano-card > span {
+    display: block;
+    margin-top: 6px;
+    color: #718096;
+}
+
+.pa-ano-destaque > div:first-of-type {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pa-ano-destaque img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: 0 0 auto;
+}
+
+.pa-ano-destaque > div:first-of-type span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.pa-ano-destaque > p:last-of-type {
+    margin-top: 16px;
+}
+
+.pa-ano-destaque > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pa-ano-destaque > div:last-child > span {
+    display: inline-flex;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #f7fafc;
+    border: 1px solid var(--pa-border);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--pa-heading);
+}
+
+@media (max-width: 575.98px) {
+    .pa-ano-numeros.is-dois {
+        grid-template-columns: 1fr;
+    }
+
+    .pa-ano-capa {
+        padding: 18px;
+    }
+
+    .pa-main .pa-ano-capa h2 {
+        font-size: 2rem;
+    }
+}

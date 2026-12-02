@@ -65,20 +65,17 @@
     }
 </style>
 
-    <div class="block-header">
-        <div class="row">
-            <div class="col-lg-8 col-md-8 col-sm-12">
-                <h2>Estatísticas</h2>
-                <ul class="breadcrumb">
-                    <li class="breadcrumb-item">Guias e Condutores</li>
-                    <li class="breadcrumb-item">Suas trilhas</li>
-                </ul>
-            </div>
-        </div>
+    <div class="pa-pagehead">
+        <h2>Estatísticas</h2>
+        <nav class="pa-crumbs" aria-label="Você está em">
+            <a href="{{ url('guia-e-condutores/privado/painel') }}">Painel</a>
+            <span aria-hidden="true">/</span>
+            <span>Estatísticas</span>
+        </nav>
     </div>
 
     @php $urlPresencas = url('guia/trilhas-realizadas/'.($guia->nm_instagram_gui ?: $guia->id_guia_gui)); @endphp
-    <p class="text-muted mb-3">Os totais de pessoas contam trilheiros aceitos e trilheiros com pagamento confirmado. A lista de trilhas realizadas continua em <a href="{{ $urlPresencas }}">{{ $urlPresencas }}</a>.</p>
+    <p class="text-muted mb-3 pa-link-quebra">Os totais de pessoas contam trilheiros aceitos e trilheiros com pagamento confirmado. A lista de trilhas realizadas continua em <a href="{{ $urlPresencas }}">{{ $urlPresencas }}</a>.</p>
 
     <div class="pa-ano">
         @if($anos->count() > 1)
