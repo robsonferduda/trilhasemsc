@@ -216,7 +216,8 @@ Route::group(['middleware' => ['web']], function () {
         Route::post('evento/update', 'EventoController@update');
         Route::post('evento/cadastrar', 'EventoController@cadastrar');
         Route::post('evento/clonar/{id}', 'EventoController@clonar')->name('evento.clonar');
-        Route::match(['GET', 'POST'],'trilhas', 'GuiaController@trilhas');
+        Route::get('trilhas', 'GuiaController@trilhas');
+        Route::post('trilhas/vincular', 'GuiaController@vincularTrilha')->name('guia.trilhas.vincular');
     });
 
     Route::prefix('trilheiro/privado')->middleware('trilheiro.perfil')->group(function () {

@@ -1312,23 +1312,7 @@ class GuiaController extends Controller
         if (Auth::guest() or trim(Auth::user()->id_role) != 'GUIA') {
             return redirect('login');
         }
-        //dd($request);
         $guia = Guia::where('id_user', Auth::user()->id)->first();
-
-        if($request->isMethod('post')) {
-            GuiaTrilha::where('id_guia_gui',$guia->id_guia_gui)->delete();
-
-            if(isset($request->trilhas)) {
-                foreach($request->trilhas as $id){
-                    GuiaTrilha::create([
-                        'id_trilha_tri' => $id,
-                        'id_guia_gui' => $guia->id_guia_gui
-                    ]);
-                }
-            }
-
-            Flash::success('Trilhas atualizadas com sucesso!');
-        }
 
         $cidades = Cidade::has('trilhas')->with(['trilhas' => function($query){
             $query->orderBy('nm_trilha_tri');
@@ -1342,6 +1326,46 @@ class GuiaController extends Controller
         $trilhasGuia = GuiaTrilha::where('id_guia_gui',$guia->id_guia_gui)->pluck('id_trilha_tri')->toArray();
 
         return view('guias/trilhas', compact('cidades', 'trilhasGuia', 'qtdGuiasPorTrilha', 'guia'));
+    }
+
+    public function vincularTrilha(Request $request)
+    {
+        if (Auth::guest() || trim(Auth::user()->id_role) !== 'GUIA') {
+            return response()->json(['ok' => false, 'mensagem' => 'Entre como guia para vincular a trilha.'], 403);
+        }
+
+        $guia = Guia::where('id_user', Auth::id())->first();
+        if (!$guia || !$guia->fl_ativo_gui) {
+            return response()->json(['ok' => false, 'mensagem' => 'Ative o perfil para vincular trilhas.'], 422);
+        }
+
+        $trilha = Trilha::where('id_trilha_tri', $request->input('trilha'))->first();
+        if (!$trilha) {
+            return response()->json(['ok' => false, 'mensagem' => 'Trilha não encontrada.'], 404);
+        }
+
+        $vincular = $request->boolean('vinculada');
+        $consulta = GuiaTrilha::where('id_guia_gui', $guia->id_guia_gui)
+            ->where('id_trilha_tri', $trilha->id_trilha_tri);
+
+        if ($vincular) {
+            if (!$consulta->exists()) {
+                GuiaTrilha::create([
+                    'id_trilha_tri' => $trilha->id_trilha_tri,
+                    'id_guia_gui' => $guia->id_guia_gui,
+                ]);
+            }
+            $mensagem = $trilha->nm_trilha_tri.' vinculada ao seu perfil.';
+        } else {
+            $consulta->delete();
+            $mensagem = $trilha->nm_trilha_tri.' removida do seu perfil.';
+        }
+
+        return response()->json([
+            'ok' => true,
+            'vinculada' => $vincular,
+            'mensagem' => $mensagem,
+        ]);
     }
 
     public function salvarStory(Request $request, $id)
