@@ -192,6 +192,11 @@
                 versionCheck: false,
                 removePlugins: 'elementspath',
                 allowedContent: true,
+                contentsCss: [
+                    'https://fonts.googleapis.com/css?family=Montserrat:400,500,700,200',
+                    'https://cdn.ckeditor.com/4.22.1/standard/contents.css',
+                    "{{ asset('css/evento-descricao-editor.css') }}?v={{ filemtime(public_path('css/evento-descricao-editor.css')) }}"
+                ],
                 filebrowserImageUploadUrl: "{{ route('evento.descricao.imagem') }}?_token={{ csrf_token() }}",
                 filebrowserUploadMethod: 'form',
                 toolbar: [
