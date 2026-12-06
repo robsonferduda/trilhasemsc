@@ -178,13 +178,17 @@ body.radar-body {
 }
 
 .radar-spotlight .radar-kpi {
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #fff;
+    background: #fff;
+    border: 1px solid #d7e2d9;
+    color: #1d2a22;
+}
+
+.radar-spotlight .radar-kpi b {
+    color: #1f6b45;
 }
 
 .radar-spotlight .radar-kpi span {
-    color: #d7eadc;
+    color: #5d6f64;
 }
 
 .radar-board {
@@ -369,7 +373,7 @@ body.radar-body {
     display: block;
     padding: 16px 18px;
     margin-bottom: 12px;
-    background: #fff;
+    background-color: #fff;
     border: 1px solid #d7e2d9;
     border-radius: 12px;
     color: inherit;
