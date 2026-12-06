@@ -62,7 +62,8 @@
                         <thead>
                             <tr>
                                 <th>Notícia</th>
-                                <th>Temas</th>
+                                <th>Evento</th>
+                                <th>Lugares</th>
                                 <th>Municípios</th>
                                 <th>Status</th>
                                 <th></th>
@@ -80,11 +81,8 @@
                                             @endif
                                         </small>
                                     </td>
-                                    <td>
-                                        @foreach($noticia->temas as $tema)
-                                            <span class="badge bg-{{ config('radar.tema_badges.'.$tema->sg_tema_rat, 'secondary') }}">{{ $tema->sg_tema_rat }}</span>
-                                        @endforeach
-                                    </td>
+                                    <td>{{ $noticia->tipoEventoNome() }}</td>
+                                    <td>{{ $noticia->entidades->pluck('nm_entidade_rae')->implode(', ') ?: '—' }}</td>
                                     <td>{{ $noticia->cidades->pluck('nm_cidade_cde')->implode(', ') ?: '—' }}</td>
                                     <td>{{ config('radar.status.'.$noticia->ds_status_ran, $noticia->ds_status_ran) }}</td>
                                     <td class="text-end">
@@ -93,7 +91,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5">Nenhuma notícia cadastrada.</td>
+                                    <td colspan="6">Nenhuma notícia cadastrada.</td>
                                 </tr>
                             @endforelse
                         </tbody>

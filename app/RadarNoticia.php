@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Services\Radar\RadarTexto;
 use Illuminate\Database\Eloquent\Model;
 
 class RadarNoticia extends Model
@@ -19,6 +20,9 @@ class RadarNoticia extends Model
         'dt_publicacao_ran',
         'ds_resumo_ran',
         'ds_status_ran',
+        'ds_tipo_evento_ran',
+        'fl_afeta_atividade_ran',
+        'ds_origem_evento_ran',
     ];
 
     protected $dates = [
@@ -52,6 +56,16 @@ class RadarNoticia extends Model
             'id_radar_noticia_ran',
             'cd_cidade_cde'
         )->withPivot('nu_confianca_rnc', 'ds_origem_rnc')->withTimestamps();
+    }
+
+    public function entidades()
+    {
+        return $this->belongsToMany(
+            RadarEntidade::class,
+            'radar_noticia_entidade_rne',
+            'id_radar_noticia_ran',
+            'id_radar_entidade_rae'
+        )->withPivot('nu_confianca_rne', 'ds_origem_rne')->withTimestamps();
     }
 
     /**
@@ -98,6 +112,16 @@ class RadarNoticia extends Model
             });
         }
 
+        if (!empty($filtros['entidade'])) {
+            $query->whereHas('entidades', function ($entidade) use ($filtros) {
+                $entidade->where('radar_entidade_rae.id_radar_entidade_rae', (int) $filtros['entidade']);
+            });
+        }
+
+        if (!empty($filtros['tipo'])) {
+            $query->where('ds_tipo_evento_ran', $filtros['tipo']);
+        }
+
         return $query;
     }
 
@@ -107,5 +131,58 @@ class RadarNoticia extends Model
     public function visivelAoPublico()
     {
         return $this->ds_status_ran !== 'oculta';
+    }
+
+    /**
+     * @return string
+     */
+    public function tipoEventoNome()
+    {
+        $tipos = config('radar.tipos_evento', []);
+        if (isset($tipos[$this->ds_tipo_evento_ran]['nome'])) {
+            return $tipos[$this->ds_tipo_evento_ran]['nome'];
+        }
+
+        return $this->ds_tipo_evento_ran ?: 'Reportagem';
+    }
+
+    /**
+     * @return string
+     */
+    public function tipoEventoBadge()
+    {
+        $tipos = config('radar.tipos_evento', []);
+        if (isset($tipos[$this->ds_tipo_evento_ran]['badge'])) {
+            return $tipos[$this->ds_tipo_evento_ran]['badge'];
+        }
+
+        return 'secondary';
+    }
+
+    /**
+     * @return bool
+     */
+    public function ehBoletimClima()
+    {
+        if ($this->ds_tipo_evento_ran === 'clima') {
+            return true;
+        }
+
+        $titulo = RadarTexto::fold((string) $this->nm_titulo_ran);
+        foreach ((array) config('radar.clima_titulos', []) as $padrao) {
+            if ($padrao !== '' && strpos($titulo, RadarTexto::fold($padrao)) !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return bool
+     */
+    public function afetaAtividade()
+    {
+        return $this->fl_afeta_atividade_ran === 'S';
     }
 }

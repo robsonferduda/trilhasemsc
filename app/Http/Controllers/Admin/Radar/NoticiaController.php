@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Radar;
 
 use App\Cidade;
+use App\RadarEntidade;
 use App\RadarFonte;
 use App\RadarNoticia;
 use App\RadarTema;
@@ -23,9 +24,10 @@ class NoticiaController extends RadarAdminController
             'cidade' => $request->get('cidade'),
             'fonte' => $request->get('fonte'),
             'status' => trim((string) $request->get('status', '')),
+            'tipo' => trim((string) $request->get('tipo', '')),
         ];
 
-        $noticias = RadarNoticia::with(['fonte', 'temas', 'cidades'])
+        $noticias = RadarNoticia::with(['fonte', 'temas', 'cidades', 'entidades'])
             ->filtrar($filtros)
             ->orderByRaw('COALESCE(dt_publicacao_ran, created_at) DESC')
             ->paginate(20)
@@ -46,13 +48,14 @@ class NoticiaController extends RadarAdminController
             return $redir;
         }
 
-        $noticia = RadarNoticia::with(['fonte', 'temas', 'cidades'])->findOrFail($id);
+        $noticia = RadarNoticia::with(['fonte', 'temas', 'cidades', 'entidades'])->findOrFail($id);
         $temas = RadarTema::orderBy('nu_peso_rat', 'desc')->get();
         $cidades = Cidade::where('cd_estado_est', config('radar.estado_sc_id', 42))
             ->orderBy('nm_cidade_cde')
             ->get(['cd_cidade_cde', 'nm_cidade_cde']);
+        $entidades = RadarEntidade::orderBy('nm_entidade_rae')->get();
 
-        return view('admin.radar.noticias.editar', compact('noticia', 'temas', 'cidades'));
+        return view('admin.radar.noticias.editar', compact('noticia', 'temas', 'cidades', 'entidades'));
     }
 
     public function atualizar(Request $request, $id)
@@ -63,6 +66,7 @@ class NoticiaController extends RadarAdminController
 
         $noticia = RadarNoticia::findOrFail($id);
         $status = array_keys(config('radar.status', []));
+        $eventos = array_keys(config('radar.tipos_evento', []));
 
         $dados = $request->validate([
             'nm_titulo_ran' => 'required|string|max:500',
@@ -70,10 +74,14 @@ class NoticiaController extends RadarAdminController
             'ds_url_ran' => 'required|string|max:2048',
             'dt_publicacao_ran' => 'nullable|date',
             'ds_status_ran' => 'required|in:' . implode(',', $status),
+            'ds_tipo_evento_ran' => 'required|in:' . implode(',', $eventos),
+            'fl_afeta_atividade_ran' => 'required|in:S,N',
             'temas' => 'nullable|array',
             'temas.*' => 'integer',
             'cidades' => 'nullable|array',
             'cidades.*' => 'integer',
+            'entidades' => 'nullable|array',
+            'entidades.*' => 'integer',
         ]);
 
         $noticia->nm_titulo_ran = $dados['nm_titulo_ran'];
@@ -81,6 +89,9 @@ class NoticiaController extends RadarAdminController
         $noticia->ds_url_ran = $dados['ds_url_ran'];
         $noticia->dt_publicacao_ran = !empty($dados['dt_publicacao_ran']) ? $dados['dt_publicacao_ran'] : null;
         $noticia->ds_status_ran = $dados['ds_status_ran'];
+        $noticia->ds_tipo_evento_ran = $dados['ds_tipo_evento_ran'];
+        $noticia->fl_afeta_atividade_ran = $dados['fl_afeta_atividade_ran'];
+        $noticia->ds_origem_evento_ran = 'revisao';
         $noticia->save();
 
         $temasSync = [];
@@ -100,6 +111,15 @@ class NoticiaController extends RadarAdminController
             ];
         }
         $noticia->cidades()->sync($cidadesSync);
+
+        $entidadesSync = [];
+        foreach ((array) $request->input('entidades', []) as $entidadeId) {
+            $entidadesSync[(int) $entidadeId] = [
+                'nu_confianca_rne' => 100,
+                'ds_origem_rne' => 'revisao',
+            ];
+        }
+        $noticia->entidades()->sync($entidadesSync);
 
         Flash::success('Notícia atualizada. A tela pública do Radar usa estes dados.');
 

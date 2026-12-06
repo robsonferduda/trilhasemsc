@@ -5,6 +5,7 @@ namespace App\Services\Radar;
 use App\Cidade;
 use App\RadarNoticia;
 use App\RadarNoticiaCidade;
+use App\RadarNoticiaEntidade;
 use App\RadarNoticiaTema;
 use App\RadarTema;
 use Exception;
@@ -18,15 +19,19 @@ class RadarClassificadorService
     /** @var OpenAiRadarClient */
     private $openai;
 
-    public function __construct(OpenAiRadarClient $openai = null)
+    /** @var RadarGazetteer */
+    private $gazetteer;
+
+    public function __construct(OpenAiRadarClient $openai = null, RadarGazetteer $gazetteer = null)
     {
         $this->openai = $openai ?: new OpenAiRadarClient();
+        $this->gazetteer = $gazetteer ?: new RadarGazetteer();
     }
 
     /**
      * @param RadarNoticia $noticia
      * @param bool|null $usarIa
-     * @return array{temas:int,cidades:int,ia:bool}
+     * @return array{temas:int,cidades:int,entidades:int,evento:string,ia:bool}
      */
     public function classificar(RadarNoticia $noticia, $usarIa = null)
     {
@@ -36,6 +41,8 @@ class RadarClassificadorService
 
         $temas = $this->gravarTemas($noticia, $texto);
         $cidades = $this->gravarCidades($noticia, $texto);
+        $entidades = $this->gravarEntidades($noticia, $texto);
+        $evento = $this->gravarEvento($noticia, $texto);
         $ia = false;
 
         if ($usarIa === null) {
@@ -48,6 +55,8 @@ class RadarClassificadorService
                 if ($refino) {
                     $temas = $refino['temas'];
                     $cidades = $refino['cidades'];
+                    $entidades = $refino['entidades'];
+                    $evento = $refino['evento'];
                     $ia = true;
                 }
             } catch (Exception $e) {
@@ -55,14 +64,20 @@ class RadarClassificadorService
             }
         }
 
-        return ['temas' => $temas, 'cidades' => $cidades, 'ia' => $ia];
+        return [
+            'temas' => $temas,
+            'cidades' => $cidades,
+            'entidades' => $entidades,
+            'evento' => $evento,
+            'ia' => $ia,
+        ];
     }
 
     /**
      * @param callable|null $onProgress
      * @param int|null $noticiaId
      * @param bool|null $usarIa
-     * @return array{total:int,com_tema:int,com_cidade:int,ia:int}
+     * @return array{total:int,com_tema:int,com_cidade:int,com_entidade:int,ia:int}
      */
     public function classificarPendentes(callable $onProgress = null, $noticiaId = null, $usarIa = null)
     {
@@ -74,6 +89,7 @@ class RadarClassificadorService
         $total = 0;
         $comTema = 0;
         $comCidade = 0;
+        $comEntidade = 0;
         $iaOk = 0;
 
         foreach ($query->cursor() as $noticia) {
@@ -85,6 +101,9 @@ class RadarClassificadorService
             if ($resultado['cidades'] > 0) {
                 $comCidade++;
             }
+            if ($resultado['entidades'] > 0) {
+                $comEntidade++;
+            }
             if (!empty($resultado['ia'])) {
                 $iaOk++;
             }
@@ -93,7 +112,13 @@ class RadarClassificadorService
             }
         }
 
-        return ['total' => $total, 'com_tema' => $comTema, 'com_cidade' => $comCidade, 'ia' => $iaOk];
+        return [
+            'total' => $total,
+            'com_tema' => $comTema,
+            'com_cidade' => $comCidade,
+            'com_entidade' => $comEntidade,
+            'ia' => $iaOk,
+        ];
     }
 
     /**
@@ -177,6 +202,65 @@ class RadarClassificadorService
         }
 
         return count($aceitas);
+    }
+
+    /**
+     * @param RadarNoticia $noticia
+     * @param string $texto
+     * @return int
+     */
+    private function gravarEntidades(RadarNoticia $noticia, $texto)
+    {
+        RadarNoticiaEntidade::where('id_radar_noticia_ran', $noticia->id_radar_noticia_ran)
+            ->where('ds_origem_rne', 'regra')
+            ->delete();
+
+        $gravados = 0;
+        foreach ($this->gazetteer->encontrar($texto) as $candidato) {
+            $entidade = $this->gazetteer->persistir($candidato);
+            RadarNoticiaEntidade::firstOrCreate(
+                [
+                    'id_radar_noticia_ran' => $noticia->id_radar_noticia_ran,
+                    'id_radar_entidade_rae' => $entidade->id_radar_entidade_rae,
+                ],
+                [
+                    'nu_confianca_rne' => $candidato['confianca'],
+                    'ds_origem_rne' => 'regra',
+                ]
+            );
+            $gravados++;
+        }
+
+        return $gravados;
+    }
+
+    /**
+     * @param RadarNoticia $noticia
+     * @param string $texto
+     * @return string
+     */
+    private function gravarEvento(RadarNoticia $noticia, $texto)
+    {
+        if ($noticia->ds_origem_evento_ran === 'revisao') {
+            return (string) $noticia->ds_tipo_evento_ran;
+        }
+
+        $tipo = 'reportagem';
+        foreach (config('radar.tipos_evento', []) as $codigo => $meta) {
+            foreach ((array) $meta['palavras'] as $palavra) {
+                if (RadarTexto::contemTermo($texto, RadarTexto::fold($palavra))) {
+                    $tipo = $codigo;
+                    break 2;
+                }
+            }
+        }
+
+        $noticia->ds_tipo_evento_ran = $tipo;
+        $noticia->fl_afeta_atividade_ran = !empty(config('radar.tipos_evento.' . $tipo . '.afeta')) ? 'S' : 'N';
+        $noticia->ds_origem_evento_ran = 'regra';
+        $noticia->save();
+
+        return $tipo;
     }
 
     /**
@@ -271,7 +355,7 @@ class RadarClassificadorService
      * Aplica o JSON da OpenAI só depois de validar tema e município no cadastro local.
      *
      * @param RadarNoticia $noticia
-     * @return array{temas:int,cidades:int}|null
+     * @return array{temas:int,cidades:int,entidades:int,evento:string}|null
      */
     private function aplicarIa(RadarNoticia $noticia)
     {
@@ -306,6 +390,53 @@ class RadarClassificadorService
             }
             $vistos[$cidade['id']] = true;
             $cidadesValidas[] = $cidade;
+        }
+
+        $entidadesValidas = [];
+        $vistosEntidade = [];
+        foreach ((array) (isset($resposta['entidades']) ? $resposta['entidades'] : []) as $item) {
+            $candidato = $this->gazetteer->resolver($item['nome'], $item['tipo']);
+            if (!$candidato) {
+                continue;
+            }
+            $entidade = $this->gazetteer->persistir($candidato);
+            if (isset($vistosEntidade[$entidade->id_radar_entidade_rae])) {
+                continue;
+            }
+            $vistosEntidade[$entidade->id_radar_entidade_rae] = true;
+            $entidadesValidas[] = $entidade;
+        }
+
+        $tiposEvento = config('radar.tipos_evento', []);
+        $tipoEvento = $noticia->ds_tipo_evento_ran ?: 'reportagem';
+        if ($noticia->ds_origem_evento_ran !== 'revisao' && !empty($resposta['tipo_evento']) && isset($tiposEvento[$resposta['tipo_evento']])) {
+            $tipoEvento = $resposta['tipo_evento'];
+            $afeta = $resposta['afeta_atividade'];
+            if ($afeta === null) {
+                $afeta = !empty($tiposEvento[$tipoEvento]['afeta']);
+            }
+            $noticia->ds_tipo_evento_ran = $tipoEvento;
+            $noticia->fl_afeta_atividade_ran = $afeta ? 'S' : 'N';
+            $noticia->ds_origem_evento_ran = 'ia';
+            $noticia->save();
+        }
+
+        if ($entidadesValidas) {
+            RadarNoticiaEntidade::where('id_radar_noticia_ran', $noticia->id_radar_noticia_ran)
+                ->whereIn('ds_origem_rne', ['regra', 'ia'])
+                ->delete();
+            foreach ($entidadesValidas as $entidade) {
+                RadarNoticiaEntidade::firstOrCreate(
+                    [
+                        'id_radar_noticia_ran' => $noticia->id_radar_noticia_ran,
+                        'id_radar_entidade_rae' => $entidade->id_radar_entidade_rae,
+                    ],
+                    [
+                        'nu_confianca_rne' => 85,
+                        'ds_origem_rne' => 'ia',
+                    ]
+                );
+            }
         }
 
         if (!$temasValidos) {
@@ -345,7 +476,12 @@ class RadarClassificadorService
             );
         }
 
-        return ['temas' => count($temasValidos), 'cidades' => count($cidadesValidas)];
+        return [
+            'temas' => count($temasValidos),
+            'cidades' => count($cidadesValidas),
+            'entidades' => count($entidadesValidas) ?: $noticia->entidades()->count(),
+            'evento' => (string) $tipoEvento,
+        ];
     }
 
     /**

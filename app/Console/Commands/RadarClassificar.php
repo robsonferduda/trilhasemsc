@@ -11,7 +11,7 @@ class RadarClassificar extends Command
                             {--noticia= : ID da notícia em radar_noticia_ran}
                             {--ia : Usa OpenAI depois da regra, se OPENAI_API_KEY estiver definida}';
 
-    protected $description = 'Associa município e tema às notícias do Radar de Trilhas SC';
+    protected $description = 'Associa município, tema, lugar e tipo de evento às notícias do Radar';
 
     public function handle()
     {
@@ -24,10 +24,11 @@ class RadarClassificar extends Command
         }, $this->option('noticia'), $usarIa ? true : false);
 
         $this->info(sprintf(
-            'Concluído: %d notícias, %d com tema, %d com município, %d pela OpenAI.',
+            'Concluído: %d notícias, %d com tema, %d com município, %d com lugar, %d pela OpenAI.',
             $resultado['total'],
             $resultado['com_tema'],
             $resultado['com_cidade'],
+            $resultado['com_entidade'],
             $resultado['ia']
         ));
 

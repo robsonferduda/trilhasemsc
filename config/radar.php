@@ -72,6 +72,113 @@ return [
         'oculta' => 'Oculta',
     ],
 
+    'alertas_dias' => 14,
+
+    'entidades_tipos' => [
+        'trilha' => 'Trilha',
+        'uc' => 'Unidade de conservação',
+        'localidade' => 'Localidade',
+    ],
+
+    'entidades_min_chars' => 6,
+    'entidades_ignorar' => [
+        'trilha',
+        'parque',
+        'serra',
+        'morro',
+        'rio',
+        'lagoa',
+        'pico',
+        'praia',
+        'canion',
+        'cachoeira',
+        'santa catarina',
+        'estado',
+    ],
+
+    /*
+     * Lugares citados com frequência que não são município IBGE.
+     * Se o nome existir em trilha_tri ou unidade_conservacao_unc, o gazetteer promove para trilha/UC.
+     */
+    'localidades' => [
+        'Quiriri',
+        'Rio do Rastro',
+        'Serra do Rio do Rastro',
+        'Morro da Igreja',
+        'Serra do Corvo Branco',
+        'Naufragados',
+        'Lagoinha do Leste',
+        'Aparados da Serra',
+        'Itaimbezinho',
+        'Pedra Furada',
+        'Costão do Santinho',
+        'Lagoa do Peri',
+        'Guarda do Embaú',
+        'Ilha do Campeche',
+        'Serra do Tabuleiro',
+        'Corvo Branco',
+        'Rio Boa Esperança',
+        'Cânion Fortaleza',
+        'Morro do Cambirela',
+    ],
+
+    'tipos_evento' => [
+        'interdicao' => [
+            'nome' => 'Interdição',
+            'afeta' => true,
+            'badge' => 'danger',
+            'palavras' => ['interdição', 'interditada', 'interditado', 'fechada temporariamente', 'trilha fechada', 'acesso interditado'],
+        ],
+        'deslizamento' => [
+            'nome' => 'Deslizamento',
+            'afeta' => true,
+            'badge' => 'danger',
+            'palavras' => ['deslizamento', 'queda de barreira', 'desmoronamento', 'movimento de massa'],
+        ],
+        'resgate' => [
+            'nome' => 'Resgate / desaparecimento',
+            'afeta' => true,
+            'badge' => 'danger',
+            'palavras' => ['resgate', 'desaparece', 'desaparecido', 'desaparecida', 'buscas', 'extraviado na trilha'],
+        ],
+        'queimada' => [
+            'nome' => 'Queimada',
+            'afeta' => true,
+            'badge' => 'warning',
+            'palavras' => ['queimada', 'incêndio florestal', 'incendio florestal', 'fogo no parque'],
+        ],
+        'temporal' => [
+            'nome' => 'Temporal / alerta',
+            'afeta' => true,
+            'badge' => 'warning',
+            'palavras' => ['temporal', 'vendaval', 'granizo', 'alerta laranja', 'alerta vermelho', 'risco hidrológico'],
+        ],
+        'clima' => [
+            'nome' => 'Clima',
+            'afeta' => false,
+            'badge' => 'info',
+            'palavras' => ['monitoramento meteorológico', 'previsão para os próximos', 'nota meteorológica'],
+        ],
+        'ocorrencia' => [
+            'nome' => 'Ocorrência',
+            'afeta' => false,
+            'badge' => 'secondary',
+            'palavras' => ['acidente', 'queda em trilha', 'ferido em trilha', 'óbito em trilha'],
+        ],
+        'reportagem' => [
+            'nome' => 'Reportagem',
+            'afeta' => false,
+            'badge' => 'secondary',
+            'palavras' => [],
+        ],
+    ],
+
+    'clima_titulos' => [
+        'monitoramento meteorológico',
+        'previsão para os próximos',
+        'nota meteorológica',
+    ],
+
     'tema_badges' => [
         'TRILHAS' => 'success',
         'MONTANHISMO' => 'secondary',

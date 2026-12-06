@@ -173,6 +173,11 @@ Route::group(['middleware' => ['web']], function () {
         Route::get('radar/temas', 'Admin\\Radar\\TemaController@index')->name('admin.radar.temas');
         Route::get('radar/temas/{id}/editar', 'Admin\\Radar\\TemaController@editar')->name('admin.radar.temas.editar');
         Route::post('radar/temas/{id}', 'Admin\\Radar\\TemaController@atualizar')->name('admin.radar.temas.atualizar');
+        Route::get('radar/entidades', 'Admin\\Radar\\EntidadeController@index')->name('admin.radar.entidades');
+        Route::get('radar/entidades/nova', 'Admin\\Radar\\EntidadeController@novo')->name('admin.radar.entidades.novo');
+        Route::post('radar/entidades', 'Admin\\Radar\\EntidadeController@criar')->name('admin.radar.entidades.criar');
+        Route::get('radar/entidades/{id}/editar', 'Admin\\Radar\\EntidadeController@editar')->name('admin.radar.entidades.editar');
+        Route::post('radar/entidades/{id}', 'Admin\\Radar\\EntidadeController@atualizar')->name('admin.radar.entidades.atualizar');
 
         Route::post('trilheiros/recalcular-score', 'TrilheiroController@recalcularScoreTodos')->name('admin.trilheiros.recalcular-score');
 

@@ -56,6 +56,21 @@
                             </select>
                             <small class="text-muted">Oculta some do Radar público.</small>
                         </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="ds_tipo_evento_ran">Tipo de evento</label>
+                            <select name="ds_tipo_evento_ran" id="ds_tipo_evento_ran" class="form-control" required>
+                                @foreach(config('radar.tipos_evento') as $codigo => $meta)
+                                    <option value="{{ $codigo }}" {{ old('ds_tipo_evento_ran', $noticia->ds_tipo_evento_ran ?: 'reportagem') === $codigo ? 'selected' : '' }}>{{ $meta['nome'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fl_afeta_atividade_ran">Afeta ir a uma trilha agora?</label>
+                        <select name="fl_afeta_atividade_ran" id="fl_afeta_atividade_ran" class="form-control" style="max-width: 240px;">
+                            <option value="N" {{ old('fl_afeta_atividade_ran', $noticia->fl_afeta_atividade_ran) === 'N' ? 'selected' : '' }}>Não</option>
+                            <option value="S" {{ old('fl_afeta_atividade_ran', $noticia->fl_afeta_atividade_ran) === 'S' ? 'selected' : '' }}>Sim</option>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label>Temas</label>
@@ -78,6 +93,17 @@
                                 <option value="{{ $cidade->cd_cidade_cde }}"
                                     {{ in_array($cidade->cd_cidade_cde, old('cidades', $noticia->cidades->pluck('cd_cidade_cde')->all())) ? 'selected' : '' }}>
                                     {{ $cidade->nm_cidade_cde }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="entidades">Lugares citados (trilha, parque, localidade)</label>
+                        <select name="entidades[]" id="entidades" class="form-control select2" multiple>
+                            @foreach($entidades as $entidade)
+                                <option value="{{ $entidade->id_radar_entidade_rae }}"
+                                    {{ in_array($entidade->id_radar_entidade_rae, old('entidades', $noticia->entidades->pluck('id_radar_entidade_rae')->all())) ? 'selected' : '' }}>
+                                    {{ $entidade->nm_entidade_rae }} ({{ $entidade->tipoNome() }})
                                 </option>
                             @endforeach
                         </select>

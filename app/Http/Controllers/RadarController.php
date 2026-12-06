@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\RadarEntidade;
 use App\RadarFonte;
 use App\RadarNoticia;
 use App\RadarTema;
@@ -16,10 +17,11 @@ class RadarController extends Controller
             'q' => trim((string) $request->get('q', '')),
             'tema' => trim((string) $request->get('tema', '')),
             'cidade' => $request->get('cidade'),
+            'entidade' => $request->get('entidade'),
+            'tipo' => trim((string) $request->get('tipo', '')),
         ];
 
         $total = RadarNoticia::visiveis()->count();
-        $comCidade = RadarNoticia::visiveis()->whereHas('cidades')->count();
         $hoje = RadarNoticia::visiveis()->whereDate('dt_publicacao_ran', date('Y-m-d'))->count();
 
         $temas = RadarTema::ativos()->orderBy('nu_peso_rat', 'desc')->get();
@@ -41,25 +43,137 @@ class RadarController extends Controller
             ->orderBy('cidade_cde.nm_cidade_cde')
             ->get();
 
+        $lugares = RadarNoticia::visiveis()
+            ->join('radar_noticia_entidade_rne', 'radar_noticia_entidade_rne.id_radar_noticia_ran', '=', 'radar_noticia_ran.id_radar_noticia_ran')
+            ->join('radar_entidade_rae', 'radar_entidade_rae.id_radar_entidade_rae', '=', 'radar_noticia_entidade_rne.id_radar_entidade_rae')
+            ->where('radar_entidade_rae.fl_ativo_rae', 'S')
+            ->select(
+                'radar_entidade_rae.id_radar_entidade_rae',
+                'radar_entidade_rae.nm_entidade_rae',
+                'radar_entidade_rae.ds_tipo_rae',
+                DB::raw('COUNT(DISTINCT radar_noticia_ran.id_radar_noticia_ran) as total')
+            )
+            ->groupBy(
+                'radar_entidade_rae.id_radar_entidade_rae',
+                'radar_entidade_rae.nm_entidade_rae',
+                'radar_entidade_rae.ds_tipo_rae'
+            )
+            ->orderBy('total', 'desc')
+            ->orderBy('radar_entidade_rae.nm_entidade_rae')
+            ->get();
+
         $noticias = RadarNoticia::visiveis()
-            ->with(['fonte', 'temas', 'cidades'])
+            ->with(['fonte', 'temas', 'cidades', 'entidades.trilha', 'entidades.unidade'])
             ->filtrar($filtros)
             ->orderByRaw('COALESCE(dt_publicacao_ran, created_at) DESC')
             ->paginate(12)
             ->appends($request->query());
 
         $fontes = RadarFonte::ativas()->ordenadas()->get();
+        $alertas = $this->alertas();
+        $entidadeFiltro = null;
+        if (!empty($filtros['entidade'])) {
+            $entidadeFiltro = RadarEntidade::ativas()->find($filtros['entidade']);
+        }
 
         return view('radar.index', compact(
             'noticias',
             'temas',
             'contagemTemas',
             'cidades',
+            'lugares',
             'fontes',
             'filtros',
             'total',
-            'comCidade',
-            'hoje'
+            'hoje',
+            'alertas',
+            'entidadeFiltro'
         ));
+    }
+
+    /**
+     * @return array
+     */
+    private function alertas()
+    {
+        $dias = (int) config('radar.alertas_dias', 14);
+        $desde = date('Y-m-d H:i:s', strtotime('-' . $dias . ' days'));
+        $noticias = RadarNoticia::visiveis()
+            ->with(['fonte', 'cidades', 'entidades'])
+            ->whereRaw('COALESCE(dt_publicacao_ran, created_at) >= ?', [$desde])
+            ->orderByRaw('COALESCE(dt_publicacao_ran, created_at) DESC')
+            ->limit(80)
+            ->get();
+
+        $clima = [];
+        $impacto = [];
+        foreach ($noticias as $noticia) {
+            if (!$this->relacionadaAEstado($noticia)) {
+                continue;
+            }
+            if ($noticia->ehBoletimClima()) {
+                $clima[] = $noticia;
+                continue;
+            }
+            if ($noticia->afetaAtividade() || in_array($noticia->ds_tipo_evento_ran, ['interdicao', 'deslizamento', 'resgate', 'queimada', 'temporal'], true)) {
+                $impacto[] = $noticia;
+            }
+        }
+
+        $cards = [];
+        if ($clima) {
+            $ultima = $clima[0];
+            $cards[] = [
+                'tipo' => 'clima',
+                'nome' => 'Clima em SC',
+                'badge' => 'info',
+                'titulo' => $ultima->nm_titulo_ran,
+                'resumo' => $ultima->ds_resumo_ran,
+                'url' => $ultima->ds_url_ran,
+                'fonte' => optional($ultima->fonte)->nm_fonte_raf,
+                'quando' => $ultima->dt_publicacao_ran,
+                'total' => count($clima),
+                'cidades' => $ultima->cidades->pluck('nm_cidade_cde')->all(),
+                'entidades' => $ultima->entidades->pluck('nm_entidade_rae')->all(),
+                'agrupado' => true,
+            ];
+        }
+
+        foreach ($impacto as $noticia) {
+            if (count($cards) >= 6) {
+                break;
+            }
+            $cards[] = [
+                'tipo' => $noticia->ds_tipo_evento_ran,
+                'nome' => $noticia->tipoEventoNome(),
+                'badge' => $noticia->tipoEventoBadge(),
+                'titulo' => $noticia->nm_titulo_ran,
+                'resumo' => $noticia->ds_resumo_ran,
+                'url' => $noticia->ds_url_ran,
+                'fonte' => optional($noticia->fonte)->nm_fonte_raf,
+                'quando' => $noticia->dt_publicacao_ran,
+                'total' => 1,
+                'cidades' => $noticia->cidades->pluck('nm_cidade_cde')->all(),
+                'entidades' => $noticia->entidades->pluck('nm_entidade_rae')->all(),
+                'agrupado' => false,
+            ];
+        }
+
+        return $cards;
+    }
+
+    /**
+     * @param RadarNoticia $noticia
+     * @return bool
+     */
+    private function relacionadaAEstado(RadarNoticia $noticia)
+    {
+        if ($noticia->cidades->count() > 0 || $noticia->entidades->count() > 0) {
+            return true;
+        }
+
+        $fonte = optional($noticia->fonte)->nm_fonte_raf;
+
+        return $fonte && stripos($fonte, 'Defesa Civil') !== false;
     }
 }

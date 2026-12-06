@@ -40,4 +40,18 @@ class RadarTexto
 
         return (bool) preg_match('/(?<![a-z0-9])' . preg_quote($needle, '/') . '(?![a-z0-9])/u', $haystack);
     }
+
+    /**
+     * Remove prefixos comuns de trilha/parque para casar o nome falado na notícia.
+     *
+     * @param string $fold
+     * @return string
+     */
+    public static function semPrefixoLugar($fold)
+    {
+        $padrao = '/^(trilha|trilhas|caminho|circuito|travessia|pico|morro|serra|cachoeira|canion|canyon|parque nacional|parque estadual|parque natural municipal|parque municipal|parque)( do| da| de| dos| das)? /u';
+        $novo = preg_replace($padrao, '', (string) $fold, 1);
+
+        return is_string($novo) ? trim($novo) : $fold;
+    }
 }
