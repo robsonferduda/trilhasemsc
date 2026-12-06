@@ -5,6 +5,8 @@
 
 @php
     $temFiltro = $filtros['q'] !== '' || $filtros['tema'] !== '' || !empty($filtros['cidade']) || !empty($filtros['entidade']) || $filtros['tipo'] !== '';
+    $destaque = !empty($alertas) ? $alertas[0] : null;
+    $outrosAlertas = $destaque ? array_slice($alertas, 1) : array();
 @endphp
 
 @section('content')
@@ -55,8 +57,55 @@
     </form>
 </header>
 
+@if($destaque)
+<section class="radar-spotlight" style="background-image: url('{{ asset('img/bg/lagoinha-do-leste.jpg') }}')">
+    <div>
+        <p class="radar-kicker">Agora no estado</p>
+        <div class="radar-alert-meta">
+            <span class="radar-chip radar-tone-{{ $destaque['badge'] }}">{{ $destaque['nome'] }}</span>
+            @if(!empty($destaque['agrupado']) && $destaque['total'] > 1)
+                <span class="radar-chip">{{ $destaque['total'] }} boletins</span>
+            @endif
+        </div>
+        <h1>
+            <a href="{{ $destaque['url'] }}" target="_blank" rel="noopener noreferrer">{{ $destaque['titulo'] }}</a>
+        </h1>
+        <p class="radar-spotlight-copy">
+            {{ $destaque['fonte'] }}
+            @if($destaque['quando'])
+                · {{ $destaque['quando']->format('d/m H:i') }}
+            @endif
+            @if($destaque['entidades'])
+                · {{ implode(', ', array_slice($destaque['entidades'], 0, 3)) }}
+            @elseif($destaque['cidades'])
+                · {{ implode(', ', array_slice($destaque['cidades'], 0, 3)) }}
+            @endif
+        </p>
+    </div>
+    <div class="radar-kpis">
+        <div class="radar-kpi">
+            <b>{{ count($alertas) }}</b>
+            <span>Alertas · {{ config('radar.alertas_dias', 14) }}d</span>
+        </div>
+        <div class="radar-kpi">
+            <b>{{ $lugares->count() }}</b>
+            <span>Lugares</span>
+        </div>
+        <div class="radar-kpi">
+            <b>{{ $hoje }}</b>
+            <span>Hoje</span>
+        </div>
+        <div class="radar-kpi">
+            <b>{{ $total }}</b>
+            <span>Matérias</span>
+        </div>
+    </div>
+</section>
+@endif
+
 <div class="radar-board">
     <aside class="radar-ops">
+        @unless($destaque)
         <div class="radar-kpis">
             <div class="radar-kpi">
                 <b>{{ count($alertas) }}</b>
@@ -75,10 +124,11 @@
                 <span>Matérias</span>
             </div>
         </div>
-
+        @endunless
+        @if(!$destaque || count($outrosAlertas))
         <section class="radar-block">
-            <h2>Agora no estado</h2>
-            @forelse($alertas as $alerta)
+            <h2>{{ $destaque ? 'Mais alertas' : 'Agora no estado' }}</h2>
+            @forelse($destaque ? $outrosAlertas : $alertas as $alerta)
                 <a class="radar-alert" href="{{ $alerta['url'] }}" target="_blank" rel="noopener noreferrer">
                     <div class="radar-alert-meta">
                         <span class="radar-chip radar-tone-{{ $alerta['badge'] }}">{{ $alerta['nome'] }}</span>
@@ -103,6 +153,7 @@
                 <p class="radar-note">Nenhum alerta que mude ir a uma trilha nos últimos {{ config('radar.alertas_dias', 14) }} dias.</p>
             @endforelse
         </section>
+        @endif
 
         <section class="radar-block">
             <h2>Situação</h2>
