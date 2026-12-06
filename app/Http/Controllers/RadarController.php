@@ -23,6 +23,7 @@ class RadarController extends Controller
 
         $total = RadarNoticia::visiveis()->count();
         $hoje = RadarNoticia::visiveis()->whereDate('dt_publicacao_ran', date('Y-m-d'))->count();
+        $comLugar = RadarNoticia::visiveis()->whereHas('entidades')->count();
 
         $temas = RadarTema::ativos()->orderBy('nu_peso_rat', 'desc')->get();
         $contagemTemas = RadarNoticia::visiveis()
@@ -62,11 +63,17 @@ class RadarController extends Controller
             ->orderBy('radar_entidade_rae.nm_entidade_rae')
             ->get();
 
+        $contagemEventos = RadarNoticia::visiveis()
+            ->selectRaw("COALESCE(ds_tipo_evento_ran, 'reportagem') as ds_tipo_evento_ran, COUNT(*) as total")
+            ->groupBy(DB::raw("COALESCE(ds_tipo_evento_ran, 'reportagem')"))
+            ->orderBy('total', 'desc')
+            ->get();
+
         $noticias = RadarNoticia::visiveis()
             ->with(['fonte', 'temas', 'cidades', 'entidades.trilha', 'entidades.unidade'])
             ->filtrar($filtros)
             ->orderByRaw('COALESCE(dt_publicacao_ran, created_at) DESC')
-            ->paginate(12)
+            ->paginate(16)
             ->appends($request->query());
 
         $fontes = RadarFonte::ativas()->ordenadas()->get();
@@ -76,19 +83,52 @@ class RadarController extends Controller
             $entidadeFiltro = RadarEntidade::ativas()->find($filtros['entidade']);
         }
 
+        $ultima = RadarNoticia::visiveis()
+            ->orderByRaw('COALESCE(dt_publicacao_ran, created_at) DESC')
+            ->first(['dt_publicacao_ran', 'created_at']);
+        $atualizado = $ultima && $ultima->dt_publicacao_ran ? $ultima->dt_publicacao_ran : ($ultima ? $ultima->created_at : null);
+
+        $maxEvento = $this->maximo($contagemEventos);
+        $maxLugar = $this->maximo($lugares);
+        $maxTema = $this->maximo($contagemTemas);
+        $maxCidade = $this->maximo($cidades);
+
         return view('radar.index', compact(
             'noticias',
             'temas',
             'contagemTemas',
+            'contagemEventos',
             'cidades',
             'lugares',
             'fontes',
             'filtros',
             'total',
             'hoje',
+            'comLugar',
             'alertas',
-            'entidadeFiltro'
+            'entidadeFiltro',
+            'atualizado',
+            'maxEvento',
+            'maxLugar',
+            'maxTema',
+            'maxCidade'
         ));
+    }
+
+    /**
+     * @param \Illuminate\Support\Collection $itens
+     * @return int
+     */
+    private function maximo($itens)
+    {
+        $max = 0;
+        foreach ($itens as $item) {
+            if ((int) $item->total > $max) {
+                $max = (int) $item->total;
+            }
+        }
+
+        return $max;
     }
 
     /**
