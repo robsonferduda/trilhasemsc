@@ -49,6 +49,7 @@ Route::post('comentario/novo', 'ComentarioController@store');
 Route::post('estado/{estado}/cidades', 'HomeController@getCidades');
 
 Route::get('mapa', 'TrilhaController@mapa')->name('mapa');
+Route::get('radar', 'RadarController@index')->name('radar');
 Route::get('trilhas/brasil', 'TrilhaController@brasil');
 Route::get('trilhas/regioes', 'TrilhaController@regioes');
 Route::get('trilha/add-tags', 'TrilhaController@addTags');
@@ -160,6 +161,18 @@ Route::group(['middleware' => ['web']], function () {
 
         Route::get('dashboard', 'HomeController@dashboard');
         Route::get('instagram/metricas', 'Admin\\InstagramMetricsController@index')->name('admin.instagram.metricas');
+
+        Route::get('radar/noticias', 'Admin\\Radar\\NoticiaController@index')->name('admin.radar.noticias');
+        Route::get('radar/noticias/{id}/editar', 'Admin\\Radar\\NoticiaController@editar')->name('admin.radar.noticias.editar');
+        Route::post('radar/noticias/{id}', 'Admin\\Radar\\NoticiaController@atualizar')->name('admin.radar.noticias.atualizar');
+        Route::get('radar/fontes', 'Admin\\Radar\\FonteController@index')->name('admin.radar.fontes');
+        Route::get('radar/fontes/nova', 'Admin\\Radar\\FonteController@novo')->name('admin.radar.fontes.novo');
+        Route::post('radar/fontes', 'Admin\\Radar\\FonteController@criar')->name('admin.radar.fontes.criar');
+        Route::get('radar/fontes/{id}/editar', 'Admin\\Radar\\FonteController@editar')->name('admin.radar.fontes.editar');
+        Route::post('radar/fontes/{id}', 'Admin\\Radar\\FonteController@atualizar')->name('admin.radar.fontes.atualizar');
+        Route::get('radar/temas', 'Admin\\Radar\\TemaController@index')->name('admin.radar.temas');
+        Route::get('radar/temas/{id}/editar', 'Admin\\Radar\\TemaController@editar')->name('admin.radar.temas.editar');
+        Route::post('radar/temas/{id}', 'Admin\\Radar\\TemaController@atualizar')->name('admin.radar.temas.atualizar');
 
         Route::post('trilheiros/recalcular-score', 'TrilheiroController@recalcularScoreTodos')->name('admin.trilheiros.recalcular-score');
 

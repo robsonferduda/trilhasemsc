@@ -104,6 +104,9 @@
                 <a class="pa-nav-link {{ request()->is('admin/instagram*') ? 'is-active' : '' }}" href="{{ route('admin.instagram.metricas') }}">
                     <i class="bi bi-instagram"></i><span>Instagram</span>
                 </a>
+                <a class="pa-nav-link {{ request()->is('admin/radar*') ? 'is-active' : '' }}" href="{{ route('admin.radar.noticias') }}">
+                    <i class="bi bi-broadcast"></i><span>Radar</span>
+                </a>
 
                 <p class="pa-nav-label">Pessoas</p>
                 <a class="pa-nav-link {{ request()->is('admin/guias', 'admin/guias/listar') ? 'is-active' : '' }}" href="{{ url('admin/guias/listar') }}">

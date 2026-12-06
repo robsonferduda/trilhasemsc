@@ -70,6 +70,17 @@
                     </div>
                 </div>
             </div>
+            <div class="col-lg-3 col-md-3 col-sm-12">
+                <div class="card top_counter">
+                    <div class="body">
+                        <div class="icon"><i class="fa fa-rss" style="color: #2e7d32;"></i> </div>
+                        <div class="content">
+                            <div class="text">Radar</div>
+                            <h5 class="number"><a href="{{ route('admin.radar.noticias') }}">{{ App\RadarNoticia::count() }}</a></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 	</div>       
 </div>
