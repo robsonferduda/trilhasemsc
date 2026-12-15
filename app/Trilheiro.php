@@ -64,6 +64,11 @@ class Trilheiro extends Model
         return $this->hasOne('App\Questionario', 'cd_trilheiro_tri', 'id_trilheiro_tri');
     }
 
+    public function retrospectivas()
+    {
+        return $this->hasMany(Retrospectiva::class, 'id_trilheiro_tri', 'id_trilheiro_tri');
+    }
+
     /**
      * Cadastro básico mínimo para usar a área privada (cidade, estado, sexo, nascimento).
      * Foto e questionário IET ficam fora deste gate.

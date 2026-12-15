@@ -50,6 +50,12 @@ Route::post('estado/{estado}/cidades', 'HomeController@getCidades');
 
 Route::get('mapa', 'TrilhaController@mapa')->name('mapa');
 Route::get('radar', 'RadarController@index')->name('radar');
+Route::get('retrospectiva/{token}', 'RetrospectivaPublicaController@show')
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->name('retrospectiva.publica');
+Route::get('retrospectiva/{token}/imagem/{slide}', 'RetrospectivaPublicaController@imagem')
+    ->where(['token' => '[A-Za-z0-9]{20,64}', 'slide' => 'capa|numeros|percurso|guia|fim|trilha-[0-9]+'])
+    ->name('retrospectiva.publica.imagem');
 Route::get('trilhas/brasil', 'TrilhaController@brasil');
 Route::get('trilhas/regioes', 'TrilhaController@regioes');
 Route::get('trilha/add-tags', 'TrilhaController@addTags');
@@ -253,6 +259,8 @@ Route::group(['middleware' => ['web']], function () {
         Route::match(['GET', 'POST'],'trilhas', 'TrilheiroController@trilhas');
         Route::get('retrospectiva/galeria', 'TrilheiroController@retrospectivaGaleria')->name('trilheiro.retrospectiva.galeria');
         Route::get('retrospectiva/imagem/{slide}', 'TrilheiroController@retrospectivaImagem')->where('slide', 'capa|numeros|percurso|guia|fim|trilha-[0-9]+')->name('trilheiro.retrospectiva.imagem');
+        Route::post('retrospectiva/publicar', 'TrilheiroController@retrospectivaPublicar')->name('trilheiro.retrospectiva.publicar');
+        Route::post('retrospectiva/despublicar', 'TrilheiroController@retrospectivaDespublicar')->name('trilheiro.retrospectiva.despublicar');
         Route::get('retrospectiva', 'TrilheiroController@retrospectiva')->name('trilheiro.retrospectiva'); 
     });
 

@@ -18,7 +18,10 @@
         </div>
     </div>
 
-    <p class="text-muted">Cada imagem está no formato vertical de story. Baixe a que quiser publicar.</p>
+    <p class="text-muted">Cada imagem está no formato vertical de story. Baixe para o Instagram ou volte e publique o link da retrospectiva.</p>
+    @if($publicacao->estaPublicada())
+        <p><a href="{{ $publicacao->urlPublica() }}" target="_blank" rel="noopener">Página pública</a></p>
+    @endif
 
     <div class="retro-grade">
         @foreach($historia['slides'] as $slide)

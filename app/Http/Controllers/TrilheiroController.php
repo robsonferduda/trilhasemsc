@@ -21,6 +21,7 @@ use App\Mail\BoasVindasTrilheiro;
 use App\TrilheiroTrilha;
 use App\Indice;
 use App\User;
+use App\Retrospectiva;
 use App\Services\RetrospectivaTrilheiro;
 use Auth;
 use Storage;
@@ -814,16 +815,46 @@ class TrilheiroController extends Controller
     {
         $trilheiro = $this->trilheiroDaSessao();
         $historia = app(RetrospectivaTrilheiro::class)->apresentar($trilheiro);
+        $publicacao = Retrospectiva::doAno($trilheiro, $historia['ano']);
 
-        return view('trilheiro.retrospectiva', compact('trilheiro', 'historia'));
+        return view('trilheiro.retrospectiva', compact('trilheiro', 'historia', 'publicacao'));
+    }
+
+    public function retrospectivaPublicar()
+    {
+        $trilheiro = $this->trilheiroDaSessao();
+        $ano = (int) date('Y');
+        $publicacao = Retrospectiva::doAno($trilheiro, $ano);
+        $publicacao->id_trilheiro_tri = $trilheiro->id_trilheiro_tri;
+        $publicacao->nu_ano_rtr = $ano;
+        $publicacao->publicar();
+
+        Flash::success('Sua retrospectiva está no ar. Copie o link e publique onde quiser.');
+
+        return redirect()->route('trilheiro.retrospectiva');
+    }
+
+    public function retrospectivaDespublicar()
+    {
+        $trilheiro = $this->trilheiroDaSessao();
+        $publicacao = Retrospectiva::doAno($trilheiro, date('Y'));
+
+        if ($publicacao->exists) {
+            $publicacao->despublicar();
+        }
+
+        Flash::success('A retrospectiva saiu do ar. O link deixa de abrir para outras pessoas.');
+
+        return redirect()->route('trilheiro.retrospectiva');
     }
 
     public function retrospectivaGaleria()
     {
         $trilheiro = $this->trilheiroDaSessao();
         $historia = app(RetrospectivaTrilheiro::class)->apresentar($trilheiro);
+        $publicacao = Retrospectiva::doAno($trilheiro, $historia['ano']);
 
-        return view('trilheiro.retrospectiva-galeria', compact('trilheiro', 'historia'));
+        return view('trilheiro.retrospectiva-galeria', compact('trilheiro', 'historia', 'publicacao'));
     }
 
     public function retrospectivaImagem($slide)
