@@ -52,7 +52,7 @@ class Kernel extends ConsoleKernel
              ->monthlyOn(1, '03:00')
              ->appendOutputTo(storage_path('logs/clima-historico.log'));
 
-        $schedule->command('radar:coletar')
+        $schedule->command('radar:atualizar')
              ->dailyAt('06:40')
              ->appendOutputTo(storage_path('logs/radar-coleta.log'));
     }
