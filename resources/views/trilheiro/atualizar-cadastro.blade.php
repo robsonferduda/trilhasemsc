@@ -152,7 +152,7 @@
     <script>
         $(function() {
 
-            var host = $('meta[name="base-url"]').attr('content');
+            var host = $('meta[name="base-url"]').attr('content') || '{{ url('/') }}';
 
             $('#form-trilheiro').parsley();
 
@@ -278,10 +278,12 @@
                 if ($(this).val() == '') {
                     $('#cidade_origem').attr('disabled', true);
                     $('#cidade_origem').append('<option value="">Selecione</option>').val('');
+                    $('#cidade_origem').trigger('change.select2');
                     return;
                 }
 
                 $('#cidade_origem').append('<option value="">Carregando...</option>').val('');
+                $('#cidade_origem').trigger('change.select2');
 
                 $.ajax({
                     url: host+'/estado/'+estado+'/cidades',
@@ -301,8 +303,13 @@
                             if (cidade_selecionada == element.cd_cidade_cde)
                                 $('#cidade_origem').val(cidade_selecionada);
                         });
+                        $('#cidade_origem').trigger('change.select2');
                     },
                     error: function() {
+                        $('#cidade_origem').attr('disabled', false);
+                        $('#cidade_origem').find('option').remove().end();
+                        $('#cidade_origem').append('<option value="">Selecione uma cidade</option>').val('');
+                        $('#cidade_origem').trigger('change.select2');
                         alert('Erro ao carregar cidades. Tente novamente.');
                     }
                 });
