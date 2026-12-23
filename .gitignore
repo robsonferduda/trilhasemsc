@@ -8,3 +8,4 @@ composer.lock
 /public/js/builds
 .htaccess
 /docs/
+.phpunit.result.cache

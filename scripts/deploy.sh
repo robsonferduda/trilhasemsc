@@ -45,12 +45,21 @@ ler_env() {
 
 git_user="$(ler_env GIT_USER)"
 git_senha="$(ler_env GIT_SENHA)"
+if [[ -z "$git_senha" ]]; then
+    git_senha="$(ler_env GIT_PASSWORD)"
+fi
 ssh_cmd="$(ler_env SSH)"
+if [[ -z "$ssh_cmd" ]]; then
+    ssh_cmd="$(ler_env SSH_CONNECTION)"
+fi
 ssh_password="$(ler_env SSH_PASSWORD)"
+if [[ -z "$ssh_password" ]]; then
+    ssh_password="$(ler_env SSH_PRIVATE_KEY)"
+fi
 deploy_path="$(ler_env DEPLOY_PATH)"
 
 if [[ -z "$git_senha" || -z "$ssh_cmd" || -z "$ssh_password" ]]; then
-    echo "O .env precisa de GIT_SENHA, SSH e SSH_PASSWORD."
+    echo "O .env precisa de GIT_SENHA/GIT_PASSWORD, SSH/SSH_CONNECTION e SSH_PASSWORD/SSH_PRIVATE_KEY."
     exit 1
 fi
 

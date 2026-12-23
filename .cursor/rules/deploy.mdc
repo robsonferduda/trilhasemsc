@@ -13,4 +13,4 @@ scripts/deploy.sh
 
 Passe `--migrate` somente se o usuário pedir para rodar as migrations.
 
-O script lê `GIT_USER`, `GIT_SENHA`, `SSH` e `SSH_PASSWORD` do `.env`. Não copie esses valores para outro arquivo, não os mostre na resposta e não altere o git config. Se a árvore tiver alteração sem commit, pare e avise: o deploy envia apenas o que já está no Git. `DEPLOY_PATH` no `.env` é opcional e só entra quando o servidor tem mais de um projeto.
+O script lê `GIT_USER`, `GIT_SENHA` ou `GIT_PASSWORD`, `SSH` ou `SSH_CONNECTION`, e `SSH_PASSWORD` ou `SSH_PRIVATE_KEY` do `.env`. Não copie esses valores para outro arquivo, não os mostre na resposta e não altere o git config. Se a árvore tiver alteração sem commit, pare e avise: o deploy envia apenas o que já está no Git. `DEPLOY_PATH` no `.env` é opcional e só entra quando o servidor tem mais de um projeto.
