@@ -25,8 +25,8 @@
 </header>
 <section class="pt-1 pb-0 mt-3 mb-5">
     <div class="container">
-        <div class="row">
-            <div class="col-lg-10 mx-auto">
+        <div class="row mx-sm-0 mx-1">
+            <div class="col-12 px-0">
                 <div class="conteudo">
                     @if($praia->youtubeId())
                         <div class="praia-video">
