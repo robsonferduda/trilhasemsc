@@ -38,10 +38,12 @@
                         @include($conteudo)
                     @elseif($praia->txt_descricao_pra)
                         {!! $praia->txt_descricao_pra !!}
+                        @include('praias.partials.balneabilidade')
                         @include('praias.partials.imagem')
                     @else
                         <p>{{ $praia->nm_praia_pra }} já entrou na série Praias de Floripa Vistas de Cima. As imagens de drone, o caminho até a praia e as dicas de mar ficam nesta página conforme o registro da visita é publicado.</p>
                         <p>Acompanhe o dia da visita no Instagram <a href="https://www.instagram.com/trilhasemsc/" target="_blank" rel="noopener">@trilhasemsc</a>.</p>
+                        @include('praias.partials.balneabilidade')
                         @include('praias.partials.imagem')
                     @endif
                 </div>
@@ -58,8 +60,24 @@
     .praia-ficha div { display: grid; grid-template-columns: minmax(140px, 240px) 1fr; gap: .35rem 1rem; padding: .55rem 0; border-bottom: 1px solid #e9ecef; }
     .praia-ficha dt { margin: 0; color: #344767; font-weight: 700; }
     .praia-ficha dd { margin: 0; color: #383838; }
+    .praia-balneabilidade { margin: 1.6rem 0; padding: 1.15rem 1.25rem 1rem; border-radius: .85rem; background: #f8f9fa; border: 1px solid #e9ecef; }
+    .praia-balneabilidade-kicker { margin: 0 0 .35rem; color: #2dce89; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; }
+    .praia-balneabilidade h2 { margin: 0 0 .85rem; font-size: 1.25rem; }
+    .praia-balneabilidade ul { list-style: none; margin: 0 0 .9rem; padding: 0; }
+    .praia-balneabilidade li { display: grid; grid-template-columns: minmax(90px, 120px) 1fr; gap: .15rem .8rem; padding: .55rem 0; border-top: 1px solid #e9ecef; }
+    .praia-balneabilidade li span { font-weight: 700; }
+    .praia-balneabilidade li small { grid-column: 1 / -1; color: #67748e; }
+    .praia-balneabilidade-fonte, .praia-balneabilidade-nota { margin: 0 0 .4rem; color: #67748e; font-size: .92rem; }
+    .praia-balneabilidade.is-propria { background: #f3fbf7; border-color: #cdeedc; }
+    .praia-balneabilidade.is-propria li span, .praia-balneabilidade.is-propria h2 { color: #1f8a4c; }
+    .praia-balneabilidade.is-impropria { background: #fff6f6; border-color: #f3c9c9; }
+    .praia-balneabilidade.is-impropria li span, .praia-balneabilidade.is-impropria h2 { color: #c0392b; }
+    .praia-balneabilidade.is-mista { background: #fffaf2; border-color: #f0ddb8; }
+    .praia-balneabilidade.is-mista h2 { color: #b26a00; }
+    .praia-balneabilidade.is-suspensa, .praia-balneabilidade.is-sem-ponto, .praia-balneabilidade.is-pendente { background: #f8f9fa; }
     @media (max-width: 575px) {
         .praia-ficha div { grid-template-columns: 1fr; gap: .15rem; }
+        .praia-balneabilidade li { grid-template-columns: 1fr; }
     }
 </style>
 @endsection

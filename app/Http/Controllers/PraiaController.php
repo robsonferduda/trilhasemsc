@@ -73,7 +73,7 @@ class PraiaController extends Controller
             return redirect()->route('praias.serie.praia', 'praia-da-joaquina', 301);
         }
 
-        $praia = Praia::with('regiao')
+        $praia = Praia::with(['regiao', 'balneabilidadePontos'])
             ->where('ds_url_pra', $slug)
             ->where('fl_mapeada_pra', 1)
             ->first();

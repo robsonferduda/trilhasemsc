@@ -126,6 +126,8 @@ class PraiaAdminController extends Controller
             'nu_ordem_pra' => 'nullable|integer|min:1|max:99',
             'fl_mapeada_pra' => 'required|in:0,1',
             'ds_youtube_pra' => 'nullable|string|max:255',
+            'nm_ima_municipio_pra' => 'nullable|string|max:120',
+            'ds_ima_balneario_pra' => 'nullable|string',
             'txt_descricao_pra' => 'nullable|string',
             'imagem' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:8192',
         ], [
@@ -156,6 +158,8 @@ class PraiaAdminController extends Controller
         $praia->nu_ordem_pra = $dados['nu_ordem_pra'] ?: null;
         $praia->fl_mapeada_pra = (int) $dados['fl_mapeada_pra'];
         $praia->ds_youtube_pra = $youtube !== '' ? $youtube : null;
+        $praia->nm_ima_municipio_pra = trim((string) ($dados['nm_ima_municipio_pra'] ?? '')) ?: null;
+        $praia->ds_ima_balneario_pra = trim((string) ($dados['ds_ima_balneario_pra'] ?? '')) ?: null;
         $praia->txt_descricao_pra = trim((string) ($dados['txt_descricao_pra'] ?? '')) ?: null;
     }
 

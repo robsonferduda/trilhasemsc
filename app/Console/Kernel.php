@@ -55,6 +55,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('radar:atualizar')
              ->dailyAt('06:40')
              ->appendOutputTo(storage_path('logs/radar-coleta.log'));
+
+        $schedule->command('praias:sync-balneabilidade')
+             ->dailyAt('07:10')
+             ->appendOutputTo(storage_path('logs/praias-balneabilidade.log'));
     }
 
     /**

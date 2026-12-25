@@ -32,12 +32,13 @@
     <div><dt>Distância do Centro de Florianópolis</dt><dd>cerca de 27 km</dd></div>
     <div><dt>Estrutura</dt><dd>comércio local, quiosques e bares, banheiros no píer, estacionamento nas ruas</dd></div>
     <div><dt>Guarda-vidas</dt><dd>posto do Corpo de Bombeiros na alta temporada</dd></div>
-    <div><dt>Balneabilidade</dt><dd>dois pontos de coleta do IMA-SC, confira o relatório atual</dd></div>
     <div><dt>Atividades</dt><dd>banho, caminhada até o pontal, caiaque, stand up paddle e pesca</dd></div>
     <div><dt>Destaque natural</dt><dd>Pontal da Daniela, manguezal do Rio Ratones e Estação Ecológica de Carijós</dd></div>
     <div><dt>Melhor horário para visitar</dt><dd>manhã cedo, ou fim de tarde no pontal</dd></div>
     <div><dt>Data da visita e das imagens de drone</dt><dd>24 de dezembro de 2026</dd></div>
 </dl>
+
+@include('praias.partials.balneabilidade')
 
 @include('praias.partials.imagem')
 

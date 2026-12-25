@@ -72,6 +72,15 @@
                         @endif
                     </div>
                     <div class="mb-3">
+                        <label for="nm_ima_municipio_pra">Município no IMA-SC</label>
+                        <input type="text" name="nm_ima_municipio_pra" id="nm_ima_municipio_pra" class="form-control" value="{{ old('nm_ima_municipio_pra', $praia->nm_ima_municipio_pra ?: 'Florianópolis') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="ds_ima_balneario_pra">Nomes da praia no IMA-SC</label>
+                        <textarea name="ds_ima_balneario_pra" id="ds_ima_balneario_pra" class="form-control" rows="3" placeholder="Praia da Joaquina">{{ old('ds_ima_balneario_pra', $praia->ds_ima_balneario_pra) }}</textarea>
+                        <small class="text-muted">Um nome por linha, exatamente como aparece no IMA-SC. A busca da balneabilidade usa estes nomes. Se ficar em branco, o sistema tenta o nome já conhecido da série.</small>
+                    </div>
+                    <div class="mb-3">
                         <label for="txt_descricao_pra">Texto</label>
                         <textarea name="txt_descricao_pra" id="txt_descricao_pra" class="form-control" rows="10">{{ old('txt_descricao_pra', $praia->txt_descricao_pra) }}</textarea>
                         <small class="text-muted">Usado na página pública quando a praia ainda não tem texto próprio da série.</small>

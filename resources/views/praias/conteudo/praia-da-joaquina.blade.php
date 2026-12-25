@@ -31,12 +31,13 @@
     <div><dt>Distância do Centro de Florianópolis</dt><dd>cerca de 15 km</dd></div>
     <div><dt>Estrutura</dt><dd>estacionamento, bares e restaurantes, banheiros, chuveiros, iluminação noturna e quadras de esporte de areia</dd></div>
     <div><dt>Guarda-vidas</dt><dd>posto do Corpo de Bombeiros na alta temporada</dd></div>
-    <div><dt>Balneabilidade</dt><dd>ponto de coleta do IMA-SC, confira o relatório atual</dd></div>
     <div><dt>Atividades</dt><dd>surfe, sandboard, futebol, futevôlei e beach tennis</dd></div>
     <div><dt>Destaque natural</dt><dd>dunas do Parque Natural Municipal das Dunas da Lagoa da Conceição e oficinas líticas no costão</dd></div>
     <div><dt>Melhor horário para visitar</dt><dd>manhã cedo</dd></div>
     <div><dt>Data da visita e das imagens de drone</dt><dd>23 de dezembro de 2026</dd></div>
 </dl>
+
+@include('praias.partials.balneabilidade')
 
 @include('praias.partials.imagem')
 
