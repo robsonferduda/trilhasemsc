@@ -89,6 +89,12 @@ class PraiaController extends Controller
                 'seoDescricao' => 'A Praia da Joaquina, em Florianópolis, fotografada e filmada de drone: 3 km de orla, dunas, mar verde e ondas fortes no Leste da Ilha. Primeira praia da série Praias de Floripa Vistas de Cima.',
                 'seoPalavras' => 'Praia da Joaquina, Joaquina Florianópolis, dunas da Joaquina, praias de Florianópolis, Joaquina drone',
             ],
+            'praia-da-daniela' => [
+                'titulo' => 'Praia da Daniela vista de cima: mar de baía, areia clara e o pontal que avança sobre a água',
+                'seoTitulo' => 'Praia da Daniela Vista de Cima | Praias de Floripa em Drone',
+                'seoDescricao' => 'A Praia da Daniela, em Florianópolis, fotografada e filmada de drone: mar calmo de baía, faixa estreita de areia e o Pontal da Daniela no Norte da Ilha. Segunda praia da série Praias de Floripa Vistas de Cima.',
+                'seoPalavras' => 'Praia da Daniela, Daniela Florianópolis, Pontal da Daniela, praias de Florianópolis, Daniela drone',
+            ],
         ];
 
         $pagina = isset($paginas[$praia->ds_url_pra]) ? $paginas[$praia->ds_url_pra] : [];

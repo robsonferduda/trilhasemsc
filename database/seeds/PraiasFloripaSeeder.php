@@ -96,11 +96,14 @@ class PraiasFloripaSeeder extends Seeder
             ];
 
             if ($atual) {
+                if (in_array($url, ['praia-da-joaquina', 'praia-da-daniela'], true)) {
+                    $dados['fl_mapeada_pra'] = 1;
+                }
                 DB::table('praia_pra')->where('cd_praia_pra', $atual->cd_praia_pra)->update($dados);
                 continue;
             }
 
-            $dados['fl_mapeada_pra'] = $url === 'praia-da-joaquina' ? 1 : 0;
+            $dados['fl_mapeada_pra'] = in_array($url, ['praia-da-joaquina', 'praia-da-daniela'], true) ? 1 : 0;
             $dados['created_at'] = now();
             DB::table('praia_pra')->insert($dados);
         }
