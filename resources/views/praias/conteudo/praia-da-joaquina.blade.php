@@ -38,6 +38,8 @@
     <div><dt>Data da visita e das imagens de drone</dt><dd>23 de dezembro de 2026</dd></div>
 </dl>
 
+@include('praias.partials.imagem')
+
 <h2>Acompanhe a série</h2>
 <p>A Joaquina abre a série Praias de Floripa Vistas de Cima. Ao longo do verão, vou visitar as 42 praias mais conhecidas de Florianópolis e mostrar cada uma de drone, do Norte ao Sul da Ilha. Volte para a <a href="{{ route('praias.serie') }}">página principal da série</a> para ver a lista completa e acompanhar quais praias já foram visitadas, e siga o <a href="https://www.instagram.com/trilhasemsc/" target="_blank" rel="noopener">@trilhasemsc</a> no Instagram para ver os vídeos de cada praia.</p>
 <p>Qual praia você quer ver de cima na próxima? Conta pra gente nos comentários.</p>

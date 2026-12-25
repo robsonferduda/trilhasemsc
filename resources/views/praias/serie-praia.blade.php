@@ -33,19 +33,16 @@
                             <iframe src="https://www.youtube.com/embed/{{ $praia->youtubeId() }}" title="Sobrevoo de {{ $praia->nm_praia_pra }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
                         </div>
                     @endif
-                    @if($praia->urlImagem())
-                        <p class="praia-imagem">
-                            <img src="{{ $praia->urlImagem() }}" alt="{{ $praia->nm_praia_pra }} vista de cima">
-                        </p>
-                    @endif
                     <p><a href="{{ route('praias.serie') }}">Voltar para as 42 praias</a></p>
                     @if($conteudo)
                         @include($conteudo)
                     @elseif($praia->txt_descricao_pra)
                         {!! $praia->txt_descricao_pra !!}
+                        @include('praias.partials.imagem')
                     @else
                         <p>{{ $praia->nm_praia_pra }} já entrou na série Praias de Floripa Vistas de Cima. As imagens de drone, o caminho até a praia e as dicas de mar ficam nesta página conforme o registro da visita é publicado.</p>
                         <p>Acompanhe o dia da visita no Instagram <a href="https://www.instagram.com/trilhasemsc/" target="_blank" rel="noopener">@trilhasemsc</a>.</p>
+                        @include('praias.partials.imagem')
                     @endif
                 </div>
             </div>
@@ -55,7 +52,7 @@
 <style>
     .praia-video { position: relative; width: 100%; padding-top: 56.25%; margin: 0 0 1.4rem; background: #0f172a; border-radius: .75rem; overflow: hidden; }
     .praia-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .praia-imagem { margin: 0 0 1.4rem; }
+    .praia-imagem { margin: 1.4rem 0; }
     .praia-imagem img { display: block; width: 100%; height: auto; border-radius: .75rem; }
     .praia-ficha { margin: 0 0 1.4rem; }
     .praia-ficha div { display: grid; grid-template-columns: minmax(140px, 240px) 1fr; gap: .35rem 1rem; padding: .55rem 0; border-bottom: 1px solid #e9ecef; }
