@@ -8,16 +8,36 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Praia extends Model
 {
     use SoftDeletes;
-    
+
     protected $table = 'praia_pra';
     protected $primaryKey = 'cd_praia_pra';
     protected $dates = ['deleted_at'];
-    protected $fillable = [];
+    protected $fillable = [
+        'cd_regiao_reg',
+        'nm_praia_pra',
+        'nu_ordem_pra',
+        'ds_url_pra',
+        'txt_descricao_pra',
+        'fl_mapeada_pra',
+    ];
+    protected $casts = [
+        'fl_mapeada_pra' => 'boolean',
+    ];
 
     public $timestamps = true;
 
-    public function getCreatedAtAttribute($data)
+    public function regiao()
     {
-        return date($data);
+        return $this->belongsTo(Regiao::class, 'cd_regiao_reg', 'cd_regiao_reg');
+    }
+
+    public function mapeada()
+    {
+        return (bool) $this->fl_mapeada_pra;
+    }
+
+    public function urlSerie()
+    {
+        return url('praias-de-floripa-vistas-de-cima/' . $this->ds_url_pra);
     }
 }

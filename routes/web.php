@@ -102,6 +102,10 @@ Route::get('grupos', 'GrupoController@index');
 
 Route::get('nacional/{regiao}/estado/{estado}/{trilha}', 'NacionalController@trilha');
 
+Route::get('praias-de-floripa-vistas-de-cima', 'PraiaController@serie')->name('praias.serie');
+Route::get('praias-de-floripa-vistas-de-cima/{slug}', 'PraiaController@seriePraia')
+    ->where('slug', '[a-z0-9\-]+')
+    ->name('praias.serie.praia');
 Route::get('praias', 'PraiaController@index');
 Route::get('praias/florianopolis', 'PraiaController@index');
 Route::get('praias/florianopolis/sul', 'PraiaController@index');
