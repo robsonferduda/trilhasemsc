@@ -56,10 +56,10 @@
     .praia-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .praia-imagem { margin: 1.4rem 0; }
     .praia-imagem img { display: block; width: 100%; height: auto; border-radius: .75rem; }
-    .praia-ficha { margin: 0 0 1.4rem; }
-    .praia-ficha div { display: grid; grid-template-columns: minmax(140px, 240px) 1fr; gap: .35rem 1rem; padding: .55rem 0; border-bottom: 1px solid #e9ecef; }
-    .praia-ficha dt { margin: 0; color: #344767; font-weight: 700; }
-    .praia-ficha dd { margin: 0; color: #383838; }
+    .praia-ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.4rem; }
+    .praia-ficha div { display: block; margin: 0; padding: .85rem 1rem; border: 1px solid #e9ecef; border-radius: .75rem; background: #fff; }
+    .praia-ficha dt { margin: 0 0 .2rem; color: #67748e; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .praia-ficha dd { margin: 0; color: #344767; font-weight: 600; line-height: 1.35; }
     .praia-balneabilidade { margin: 1.6rem 0; padding: 1.15rem 1.25rem 1rem; border-radius: .85rem; background: #f8f9fa; border: 1px solid #e9ecef; }
     .praia-balneabilidade-kicker { margin: 0 0 .35rem; color: #2dce89; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; }
     .praia-balneabilidade h2 { margin: 0 0 .85rem; font-size: 1.25rem; }
@@ -75,8 +75,12 @@
     .praia-balneabilidade.is-mista { background: #fffaf2; border-color: #f0ddb8; }
     .praia-balneabilidade.is-mista h2 { color: #b26a00; }
     .praia-balneabilidade.is-suspensa, .praia-balneabilidade.is-sem-ponto, .praia-balneabilidade.is-pendente { background: #f8f9fa; }
+    @media (min-width: 768px) {
+        .praia-ficha { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 575px) {
-        .praia-ficha div { grid-template-columns: 1fr; gap: .15rem; }
+        .praia-ficha { grid-template-columns: 1fr 1fr; gap: .6rem; }
+        .praia-ficha div { padding: .75rem .8rem; }
         .praia-balneabilidade li { grid-template-columns: 1fr; }
     }
 </style>

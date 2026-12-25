@@ -16,25 +16,18 @@
 <p>A Joaquina tem boa estrutura para o visitante: estacionamento junto à praia, bares e restaurantes na orla, banheiros, chuveiros, iluminação noturna e quadras de esporte de areia, com hotéis em frente à praia. O acesso é por rua até a areia, pela Rodovia Jornalista Manoel de Menezes, a mesma que liga a Lagoa da Conceição às praias do Leste.</p>
 <p>Para aproveitar melhor, chegue cedo. De manhã a praia é mais tranquila, o vento costuma ser mais fraco e a luz é a melhor para fotografar. No verão, confira também o relatório de balneabilidade do IMA-SC, que coleta amostras de água na Joaquina toda semana na temporada, e respeite as bandeiras dos guarda-vidas, principalmente por ser uma praia de tombo e de correnteza.</p>
 
-<h2>Ficha técnica da Praia da Joaquina</h2>
+<h2>Ficha técnica</h2>
 <dl class="praia-ficha">
-    <div><dt>Nome da praia</dt><dd>Praia da Joaquina</dd></div>
-    <div><dt>Número na série</dt><dd>Praia 18 de 42, primeira visitada</dd></div>
-    <div><dt>Região</dt><dd>Leste da Ilha de Santa Catarina</dd></div>
-    <div><dt>Bairro ou distrito</dt><dd>Lagoa da Conceição</dd></div>
-    <div><dt>Tipo de praia</dt><dd>oceânica, de mar aberto</dd></div>
-    <div><dt>Extensão da orla</dt><dd>cerca de 3 km, da Ponta do Retiro até a Praia do Campeche</dd></div>
-    <div><dt>Largura da faixa de areia</dt><dd>de 8 a 70 metros, até cerca de 80 metros em alguns trechos</dd></div>
-    <div><dt>Mar</dt><dd>ondas fortes e longas, praia de tombo</dd></div>
-    <div><dt>Água</dt><dd>verde e fria na maior parte do ano</dd></div>
+    <div><dt>Orla</dt><dd>3 km, até o Campeche</dd></div>
+    <div><dt>Areia</dt><dd>8 a 70 m de largura</dd></div>
+    <div><dt>Mar</dt><dd>aberto, de tombo, ondas fortes</dd></div>
+    <div><dt>Água</dt><dd>verde e fria</dd></div>
     <div><dt>Acesso</dt><dd>rua até a areia, com estacionamento</dd></div>
-    <div><dt>Distância do Centro de Florianópolis</dt><dd>cerca de 15 km</dd></div>
-    <div><dt>Estrutura</dt><dd>estacionamento, bares e restaurantes, banheiros, chuveiros, iluminação noturna e quadras de esporte de areia</dd></div>
-    <div><dt>Guarda-vidas</dt><dd>posto do Corpo de Bombeiros na alta temporada</dd></div>
-    <div><dt>Atividades</dt><dd>surfe, sandboard, futebol, futevôlei e beach tennis</dd></div>
-    <div><dt>Destaque natural</dt><dd>dunas do Parque Natural Municipal das Dunas da Lagoa da Conceição e oficinas líticas no costão</dd></div>
-    <div><dt>Melhor horário para visitar</dt><dd>manhã cedo</dd></div>
-    <div><dt>Data da visita e das imagens de drone</dt><dd>23 de dezembro de 2026</dd></div>
+    <div><dt>Do Centro</dt><dd>cerca de 15 km</dd></div>
+    <div><dt>Estrutura</dt><dd>bares, banheiros e chuveiros</dd></div>
+    <div><dt>Guarda-vidas</dt><dd>na alta temporada</dd></div>
+    <div><dt>Melhor horário</dt><dd>manhã cedo</dd></div>
+    <div><dt>Visita</dt><dd>23/12/2026</dd></div>
 </dl>
 
 @include('praias.partials.balneabilidade')

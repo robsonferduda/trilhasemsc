@@ -17,25 +17,18 @@
 <p>Para aproveitar melhor, chegue cedo. De manhã a praia é mais tranquila, o vento costuma ser mais fraco e a água fica boa para remar. No fim da tarde, a caminhada até o pontal rende uma das vistas mais bonitas do pôr do sol no Norte da Ilha. No verão, confira também o relatório de balneabilidade do IMA-SC, que monitora dois pontos na Daniela, em frente à Rua dos Cactos e à Rua das Hortências, e respeite as bandeiras dos guarda-vidas, principalmente perto do pontal.</p>
 <p>Quem quiser seguir a pé pode fazer a ligação com a Praia do Forte, pela faixa de areia na maré baixa ou pela trilha que sobe e mostra Jurerê e a Daniela de cima.</p>
 
-<h2>Ficha técnica da Praia da Daniela</h2>
+<h2>Ficha técnica</h2>
 <dl class="praia-ficha">
-    <div><dt>Nome da praia</dt><dd>Praia da Daniela</dd></div>
-    <div><dt>Número na série</dt><dd>Praia 1 de 42, segunda visitada</dd></div>
-    <div><dt>Região</dt><dd>Norte da Ilha de Santa Catarina</dd></div>
-    <div><dt>Bairro ou distrito</dt><dd>Daniela</dd></div>
-    <div><dt>Tipo de praia</dt><dd>de baía, mar calmo</dd></div>
-    <div><dt>Extensão da orla</dt><dd>cerca de 3,5 km, da divisa com a Praia do Forte até o Pontal da Daniela</dd></div>
-    <div><dt>Largura da faixa de areia</dt><dd>de 3 a 15 metros, até cerca de 20 metros em alguns trechos</dd></div>
-    <div><dt>Mar</dt><dd>calmo, raso, com pouca ondulação</dd></div>
+    <div><dt>Orla</dt><dd>3,5 km, até o Pontal</dd></div>
+    <div><dt>Areia</dt><dd>3 a 15 m de largura</dd></div>
+    <div><dt>Mar</dt><dd>de baía, calmo e raso</dd></div>
     <div><dt>Água</dt><dd>mais morna no verão</dd></div>
-    <div><dt>Acesso</dt><dd>rua até a areia, pela SC-401, com entrada após Jurerê Internacional</dd></div>
-    <div><dt>Distância do Centro de Florianópolis</dt><dd>cerca de 27 km</dd></div>
-    <div><dt>Estrutura</dt><dd>comércio local, quiosques e bares, banheiros no píer, estacionamento nas ruas</dd></div>
-    <div><dt>Guarda-vidas</dt><dd>posto do Corpo de Bombeiros na alta temporada</dd></div>
-    <div><dt>Atividades</dt><dd>banho, caminhada até o pontal, caiaque, stand up paddle e pesca</dd></div>
-    <div><dt>Destaque natural</dt><dd>Pontal da Daniela, manguezal do Rio Ratones e Estação Ecológica de Carijós</dd></div>
-    <div><dt>Melhor horário para visitar</dt><dd>manhã cedo, ou fim de tarde no pontal</dd></div>
-    <div><dt>Data da visita e das imagens de drone</dt><dd>24 de dezembro de 2026</dd></div>
+    <div><dt>Acesso</dt><dd>SC-401, após Jurerê Internacional</dd></div>
+    <div><dt>Do Centro</dt><dd>cerca de 27 km</dd></div>
+    <div><dt>Estrutura</dt><dd>comércio, bares e banheiros no píer</dd></div>
+    <div><dt>Guarda-vidas</dt><dd>na alta temporada</dd></div>
+    <div><dt>Melhor horário</dt><dd>manhã, ou fim de tarde no pontal</dd></div>
+    <div><dt>Visita</dt><dd>24/12/2026</dd></div>
 </dl>
 
 @include('praias.partials.balneabilidade')
