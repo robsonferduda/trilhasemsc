@@ -3,6 +3,9 @@
 @section('description', $seoDescricao)
 @section('keywords', $seoPalavras)
 @section('canonical', $praia->urlSerie())
+@if($praia->urlImagem())
+@section('metaImage', $praia->urlImagem())
+@endif
 @section('content')
 <header class="position-relative">
     <div class="container">
@@ -25,6 +28,16 @@
         <div class="row">
             <div class="col-lg-10 mx-auto">
                 <div class="conteudo">
+                    @if($praia->youtubeId())
+                        <div class="praia-video">
+                            <iframe src="https://www.youtube.com/embed/{{ $praia->youtubeId() }}" title="Sobrevoo de {{ $praia->nm_praia_pra }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+                        </div>
+                    @endif
+                    @if($praia->urlImagem())
+                        <p class="praia-imagem">
+                            <img src="{{ $praia->urlImagem() }}" alt="{{ $praia->nm_praia_pra }} vista de cima">
+                        </p>
+                    @endif
                     <p><a href="{{ route('praias.serie') }}">Voltar para as 42 praias</a></p>
                     @if($conteudo)
                         @include($conteudo)
@@ -40,6 +53,10 @@
     </div>
 </section>
 <style>
+    .praia-video { position: relative; width: 100%; padding-top: 56.25%; margin: 0 0 1.4rem; background: #0f172a; border-radius: .75rem; overflow: hidden; }
+    .praia-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .praia-imagem { margin: 0 0 1.4rem; }
+    .praia-imagem img { display: block; width: 100%; height: auto; border-radius: .75rem; }
     .praia-ficha { margin: 0 0 1.4rem; }
     .praia-ficha div { display: grid; grid-template-columns: minmax(140px, 240px) 1fr; gap: .35rem 1rem; padding: .55rem 0; border-bottom: 1px solid #e9ecef; }
     .praia-ficha dt { margin: 0; color: #344767; font-weight: 700; }

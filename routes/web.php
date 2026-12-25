@@ -172,6 +172,12 @@ Route::group(['middleware' => ['web']], function () {
         Route::get('dashboard', 'HomeController@dashboard');
         Route::get('instagram/metricas', 'Admin\\InstagramMetricsController@index')->name('admin.instagram.metricas');
 
+        Route::get('praias', 'Admin\\PraiaAdminController@index')->name('admin.praias');
+        Route::get('praias/nova', 'Admin\\PraiaAdminController@novo')->name('admin.praias.nova');
+        Route::post('praias', 'Admin\\PraiaAdminController@criar')->name('admin.praias.criar');
+        Route::get('praias/{id}/editar', 'Admin\\PraiaAdminController@editar')->name('admin.praias.editar');
+        Route::post('praias/{id}', 'Admin\\PraiaAdminController@atualizar')->name('admin.praias.atualizar');
+
         Route::get('radar/noticias', 'Admin\\Radar\\NoticiaController@index')->name('admin.radar.noticias');
         Route::get('radar/noticias/{id}/editar', 'Admin\\Radar\\NoticiaController@editar')->name('admin.radar.noticias.editar');
         Route::post('radar/noticias/{id}', 'Admin\\Radar\\NoticiaController@atualizar')->name('admin.radar.noticias.atualizar');

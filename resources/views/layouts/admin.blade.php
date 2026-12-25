@@ -99,6 +99,9 @@
                 <a class="pa-nav-link {{ request()->is('admin/nova-trilha') ? 'is-active' : '' }}" href="{{ url('admin/nova-trilha') }}">
                     <i class="bi bi-plus-circle"></i><span>Nova trilha</span>
                 </a>
+                <a class="pa-nav-link {{ request()->is('admin/praias*') ? 'is-active' : '' }}" href="{{ route('admin.praias') }}">
+                    <i class="bi bi-water"></i><span>Praias</span>
+                </a>
                 <a class="pa-nav-link {{ request()->is('admin/eventos*') ? 'is-active' : '' }}" href="{{ url('admin/eventos/listar') }}">
                     <i class="bi bi-calendar-event"></i><span>Eventos</span>
                 </a>
@@ -166,6 +169,7 @@
                     @else
                         <a class="pa-app" href="{{ url('admin/dashboard') }}"><i class="bi bi-grid"></i>Painel</a>
                         <a class="pa-app" href="{{ url('admin/listar-trilhas') }}"><i class="bi bi-signpost-2"></i>Trilhas</a>
+                        <a class="pa-app" href="{{ route('admin.praias') }}"><i class="bi bi-water"></i>Praias</a>
                         <a class="pa-app" href="{{ url('admin/guias/listar') }}"><i class="bi bi-person-badge"></i>Guias</a>
                         <a class="pa-app" href="{{ url('admin/trilheiros/listar') }}"><i class="bi bi-people"></i>Trilheiros</a>
                         <a class="pa-app" href="{{ url('admin/eventos/listar') }}"><i class="bi bi-calendar-event"></i>Eventos</a>
